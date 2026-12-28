@@ -1,0 +1,940 @@
+\documentclass[11pt]{article}
+\usepackage[hmargin=1in,vmargin=0.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{tikz}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{question}[theorem]{Question}
+\theoremstyle{plain}
+\newtheorem{mainthm}{Theorem}
+\renewcommand{\themainthm}{\Alph{mainthm}}
+
+\newcommand{\pr}{\succ}
+\newcommand{\Mp}{\textup{(M$+$)}}
+\newcommand{\Mm}{\textup{(M$-$)}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Prob}{\mathbb{P}}
+
+\title{Swap-stable seatings in rows and at round tables\\ under ranked preferences}
+\author{Bal\'azs Pej\'o\\[2pt] {\small CrySyS Lab, Budapest University of Technology and Economics, Budapest, Hungary}\\ {\small\texttt{pejo@crysys.hu}}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Agents who rank each other are placed on the vertices of a graph. Two agents trade places if both prefer their new neighbours for every positive additive utility that agrees with their rankings; an arrangement is stable if no two agents trade. Wilczynski asked whether narcissistic single-peaked preferences guarantee a stable arrangement on a cycle. We prove this for every number of agents, and also for paths; cycles with at most $14$ agents are settled by computer. Whether every profile has a stable order on a path stays open. We prove it for at most $8$ agents (by computer), for random profiles with probability $1-O(n^{-1/24})$, and for profiles with a monotone crossing property, where one fixed arrangement works on paths, cycles and forests. If such a profile is single-peaked, all sequences of trades end, on every graph; otherwise they can cycle. If favourites are mutual, single-peaked profiles have stable orders with all $m$ couples side by side. In general such orders can fail, but $4\sqrt m-2$ blocking pairs suffice, and a bounded number of exceptions would give linear monotone paths in edge-ordered complete graphs. With indifferences, stable orders on paths can fail for every $n\ge12$ (for $n\le20$ by computer).
+\end{abstract}
+
+\noindent\textbf{Keywords:} seat arrangement, swap stability, exchange stability, hedonic games, single-peaked preferences, responsive preferences, swap dynamics.
+
+\noindent\textbf{MSC 2020:} 91B68 (primary); 91A43, 91A68, 91B08 (secondary).
+
+\section{Introduction}\label{sec:intro}
+
+Guests are to be seated in a row, or around a table. Every guest has a ranking of the other guests and cares only about who sits next to them. If two guests would both like the neighbours that they get by trading places, they trade. Is there a seating in which no two guests want to trade?
+
+This is a question about \emph{seat arrangements}, a kind of game in which agents with preferences over each other are placed on the vertices of a graph \cite{BHJ25}. A row is a path, a round table is a cycle. We study the version with ranked preferences, which is due to Wilczynski \cite{Wi23}. There are $n$ agents, and every agent ranks all the others strictly. A ranking of single agents does not say how to compare two \emph{sets} of neighbours. We use the \emph{responsive} comparison (RS): an agent prefers a set $N$ to a set $O$ if every positive additive utility that agrees with the ranking gives $N$ more than $O$. For two neighbours this means that the better one of $N$ is at least as good as the better one of $O$, that the worse one of $N$ is at least as good as the worse one of $O$, and that $N\ne O$. An arrangement is \emph{stable} if no two agents, adjacent or not, both prefer the neighbours that they get by trading places. So two agents trade only if their rankings alone guarantee that both of them gain, whatever the utilities behind the rankings are.
+
+Wilczynski showed that stable arrangements need not exist on a cycle, and left one question open for the path and one for the cycle. For the path the question is general: ``The question of the existence of a swap-stable arrangement remains nevertheless open in a path graph under RS'' \cite[Section~3.1]{Wi23}. For the cycle it concerns \emph{narcissistic single-peaked} preferences. A profile of rankings is \emph{single-peaked} if the agents can be put on a line, the \emph{axis}, such that every agent likes the others less and less as one moves away from its favourite place to the left or to the right. It is narcissistic if in addition the favourite of every agent is next to it on the axis. So on each side of an agent the nearer agent is better, while two agents on different sides can be ranked in any order. Whether such profiles always have a stable arrangement on the cycle is left open in \cite[Section~3.2]{Wi23}, for RS and for a second comparison rule due to G\"ardenfors.
+
+We answer the second question for every $n$. We do not settle the first one. We answer it for several classes of profiles, for small $n$ and for almost all profiles, and we show why some natural approaches to it are difficult.
+
+\paragraph{Narcissistic single-peaked profiles.}
+
+\begin{mainthm}\label{thm:A}
+Let a narcissistic single-peaked profile on $n$ agents be given.
+\begin{enumerate}
+\item[\textup{(a)}] For every $n$ it has an RS-stable order on the path. An explicit construction finds one with $O(n)$ comparisons once the axis is known.
+\item[\textup{(b)}] For every $n\ge3$ it has an RS-stable cyclic order. This order is also stable under the comparisons of G\"ardenfors and Fishburn, and it is found in polynomial time.
+\end{enumerate}
+\end{mainthm}
+
+Part (a) and the case $n\ge15$ of (b) are proved by hand. The cases $3\le n\le14$ of (b) are decided by computer (Section~\ref{sec:comp}). Part (b) answers the question of \cite{Wi23} about the cycle. The case in which the agents are points on a line and rank each other by distance (\emph{$1$-Euclidean} profiles) was known, see below.
+
+\paragraph{Monotone crossing.} Let the agents be $1<\dots<n$. We say that a profile satisfies \Mp{} if for all agents $x<y$ and all $r<p$ with $\{x,y\}\cap\{r,p\}=\emptyset$ the following holds: if $x$ prefers $p$ to $r$, then $y$ prefers $p$ to $r$. It satisfies \Mm{} if the same holds with ``if $y$ prefers $p$ to $r$, then $x$ does''. So under \Mp{} larger alternatives become more popular as the number of the ranking agent grows. This is stronger than a usual single-crossing condition: the direction of every change is fixed, and agents and alternatives share one numbering. Every $1$-Euclidean profile satisfies \Mp{} for the order of the points on the line.
+
+\begin{mainthm}\label{thm:B}
+\begin{enumerate}
+\item[\textup{(a)}] Let a profile be single-peaked on the axis $1<\dots<n$ and satisfy \Mp{} or \Mm. Then on every finite graph with edge set $E$ every sequence of RS-improving trades is finite and has at most $|E|n^2$ trades. In the case \Mp{} every improving trade raises the sum of $uv$ over the edges $\{u,v\}$ of the arrangement, in the case \Mm{} it lowers it.
+\item[\textup{(b)}] Without single-peakedness trades need not end. If a profile satisfies \Mp{} or \Mm{} and $n\le5$, every sequence of RS-improving trades is finite. For every $n\ge6$ there is a profile with \Mp{} for which RS-improving trades cycle on every graph that has a component $C_6$ or two components $K_3$. For every $k\ge1$ there is a profile with \Mp{} on $6k$ agents for which they cycle on the cycle $C_{6k}$.
+\end{enumerate}
+\end{mainthm}
+
+Stable arrangements still exist without single-peakedness, and they do not even depend on the profile.
+
+\begin{mainthm}\label{thm:C}
+\begin{enumerate}
+\item[\textup{(a)}] Every profile with \Mp{} has an RS-stable arrangement on the path, on every cycle, on every forest, on every disjoint union of complete graphs, and on every disjoint union of graphs of these kinds. It can be chosen independently of the profile: the order $1,2,\dots,n$ on the path, the cyclic order $1,3,5,\dots,6,4,2$ on the cycle, a breadth-first numbering on a forest, consecutive numbers on each complete graph.
+\item[\textup{(b)}] Every profile with \Mm{} has an RS-stable arrangement on the path, on every cycle, on every forest and on every complete bipartite graph, again independent of the profile.
+\end{enumerate}
+\end{mainthm}
+
+\paragraph{Mutual favourites.} Call a profile \emph{mutual} if $n=2m$ and the agents form $m$ couples such that the favourite of every agent is its partner. An order has all couples \emph{side by side} if every couple occupies two adjacent places.
+
+\begin{mainthm}\label{thm:D}
+\begin{enumerate}
+\item[\textup{(a)}] Every single-peaked mutual profile has an RS-stable order on the path with all couples side by side.
+\item[\textup{(b)}] For every $n=4k$ with $k\ge5$ there is a mutual profile on $n$ agents such that no order with all couples side by side is RS-stable.
+\item[\textup{(c)}] Every mutual profile on $n=2m$ agents has an order on the path with all couples side by side in which at most $4\sqrt m-2$ pairs of agents block. These pairs are pairwise disjoint, and each consists of two partners.
+\end{enumerate}
+\end{mainthm}
+
+Theorem~\ref{thm:SPmut} extends (a) to one additional agent and to layers of couples.
+
+\paragraph{Random profiles.}
+
+\begin{mainthm}\label{thm:E}
+Let the $n$ rankings be independent and uniformly random. The probability that no order on the path is RS-stable is $O(n^{-1/24})$.
+\end{mainthm}
+
+\paragraph{Indifference.} The model of \cite{Wi23} has strict rankings. If agents may be indifferent, the answer for the path is negative.
+
+\begin{mainthm}\label{thm:F}
+Let $n\ge12$ and let the agents form three classes $U,V,W$ with $|U|=|V|=3$ and $|W|=n-6$. Every agent is indifferent between the members of a class, and
+\begin{equation}\label{eq:classes}
+U\text{ ranks } V\pr U\pr W,\qquad V\text{ ranks } W\pr V\pr U,\qquad W\text{ ranks } U\pr W\pr V .
+\end{equation}
+\begin{enumerate}
+\item[\textup{(a)}] Suppose that a set $N$ of neighbours beats a set $O$ if every positive additive utility that is constant on ties and respects the strict preferences gives $N$ more. Then no order on the path is stable.
+\item[\textup{(b)}] Break the ties in any way, so that all rankings are strict, and let $g_1>g_2>g_3>0$ be any numbers. Then there are additive utilities that agree with these strict rankings and are arbitrarily close to $g_1,g_2,g_3$ on the first, second and third class of each agent, such that no order on the path is swap-stable for these utilities.
+\end{enumerate}
+\end{mainthm}
+
+For $n\ge21$ the proof is by hand, for $12\le n\le20$ part (a) is decided by computer.
+
+\paragraph{Further results.} Every profile with $n\le8$ agents has an RS-stable order on the path, and for $n=9$ this holds for all single-peaked profiles and for all profiles in which couples can be removed one after the other as mutual favourites (Theorem~\ref{thm:small}, by computer). Theorem~\ref{thm:univ} describes the cases in which the favourites alone determine a stable order.
+
+\paragraph{What stays open, and why it is hard.} Table~\ref{tab:status} shows what is known for RS. For all strict rankings on the path the question is open for $n\ge9$. First, consider mutual profiles, where the obvious idea is to keep every couple together. By Theorem~\ref{thm:D}(b) this can fail. One can also accept a few exceptions, that is, a few couples that are split and a few pairs that still block. By Theorem~\ref{thm:D}(c) order $\sqrt m$ blocking pairs suffice. But a proof that a \emph{constant} number of split couples and blocking pairs suffices for every mutual profile would prove that every edge ordering of the complete graph $K_m$ has a monotone path of linear length (Proposition~\ref{prop:mono}), which is a prevailing conjecture on a problem of Chv\'atal and Koml\'os \cite{CK71,BKPSTW}. This does not exclude a proof that splits many couples.
+
+Second, Theorem~\ref{thm:F}(b) shows profiles of strict rankings in which a stable order, if there is one, rests on arbitrarily small differences of utility. A proof of existence for all profiles has to use such differences.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{lll}
+\hline
+profiles & path & cycle\\
+\hline
+globally ranked (includes $1$-Euclidean) & yes \cite[Thm.~1]{Wi23} & yes \cite[Thm.~1]{Wi23}\\
+narcissistic single-peaked & yes, Thm.~\ref{thm:A} & yes, Thm.~\ref{thm:A}\\
+\Mp{} or \Mm & yes, Thm.~\ref{thm:C} & yes, Thm.~\ref{thm:C}\\
+single-peaked and mutual & yes, Thm.~\ref{thm:D} & \\
+iteratively mutually best & yes for $n\le9$, Thm.~\ref{thm:small} & can fail \cite[Prop.~3]{Wi23}\\
+single-peaked & yes for $n\le9$, Thm.~\ref{thm:small} & can fail \cite[Prop.~3]{Wi23}\\
+all strict rankings & yes for $n\le8$, Thm.~\ref{thm:small}; & can fail \cite[Prop.~3]{Wi23}\\
+ & yes for almost all, Thm.~\ref{thm:E} & \\
+\hline
+\end{tabular}
+\caption{Existence of RS-stable arrangements. ``Yes'' means for every profile of the class, with the stated bound on $n$. An empty cell means that we do not treat the case. The classes are defined in Section~\ref{sec:prelim}.}\label{tab:status}
+\end{table}
+
+\paragraph{Relation to earlier work.} The questions, the model and the comparison rules are from \cite{Wi23}. That paper proves that on every graph trades always end if the profile is \emph{globally ranked}, which means that all rankings come from one common ranking of the pairs of agents \cite[Theorem~1]{Wi23}. A $1$-Euclidean profile is globally ranked, so for these profiles Theorem~\ref{thm:A} was known. Rodr\'iguez \cite[Proposition~1]{Rod} shows for such profiles that seating the agents in the order of the line is stable on the path and on the cycle for sums of utilities given by distances. For all narcissistic single-peaked profiles \cite[Theorem~3]{Wi23} constructs a stable order on the path under the comparison of G\"ardenfors. Our construction for Theorem~\ref{thm:A}(a) starts in the same way and then also chooses among the next three agents on the axis. New are the rule for the case that none of the three has the last seated agent as a preferred neighbour, and the proof for RS.
+
+Convergence for globally ranked preferences was studied for matchings by Brandt and Wilczynski \cite[Proposition~1]{BW24}. Theorem~\ref{thm:B}(a) extends Theorem~1 of \cite{Wi23}, for RS, to a class that is not contained in the globally ranked profiles (Example~\ref{ex:five}). That trades can cycle was known: \cite[Proposition~1]{Wi23} gives a narcissistic single-peaked profile with four agents, and Berriaud, Constantinescu and Wattenhofer \cite[Lemma~16]{BCW} give one with four agents and binary utilities on the path. The point of Theorem~\ref{thm:B}(b) is that monotone crossing alone does not suffice for convergence, from six agents on.
+
+Natural orders as in Theorem~\ref{thm:C} are known to be stable for points on a line: on the path and the cycle \cite[Proposition~1]{Rod}, for consecutive groups of prescribed sizes \cite[Theorem~2.3]{HLSW}, and for the breadth-first order on connected graphs if the cost of an agent is the distance to its farthest neighbour \cite[Theorem~1]{BBDLMS}. We have not found them for all profiles with monotone crossing.
+
+Theorem~\ref{thm:D} is to our knowledge new, and so is the link to monotone paths. For Theorem~\ref{thm:E} we know of no earlier high-probability existence result for swap-stable seatings. For random binary preferences on the cycle, \cite[Theorem~39]{BCW} gives a lower bound for the expected number of stable arrangements. For matchings, that is for the graph consisting of disjoint edges, Pittel \cite{Pi18} shows that the expected number of exchange-stable matchings of $n$ agents with random rankings tends to $e^{1/2}$.
+
+The class preferences \eqref{eq:classes} come from \cite[Theorem~8]{BCW}. There one agent, Alice, has the role of $V$, one agent, Bob, has the role of $U$, and their friends have the role of $W$. On the cycle this excludes stable arrangements for all $n\ge4$, for arbitrary values of the classes. On the path \cite[Theorem~9]{BCW} proves the same for $n\ge12$ with three copies of Bob, who like only Alice, and under a condition on the values: a friend must prefer one Bob to two other friends. With larger classes, no order on the path is stable, whatever the positive class values are. That some strict rankings with some utilities have no swap-stable order on the path for $n\ge12$ follows from \cite[Theorem~9]{BCW} by a small perturbation; new in Theorem~\ref{thm:F}(b) is that all class values are possible.
+
+If only agents on adjacent seats may trade and preferences are given by non-negative additive scores, more is known: a stable order on the path exists for all profiles with $n\le22$ and for all sufficiently large $n$ \cite{Pe05}. Seatings at separate tables, that is, on disjoint unions of complete graphs, are the subject of a companion paper \cite{companion}.
+
+\paragraph{Ideas of the proofs.} For Theorem~\ref{thm:A} the agents are seated in \emph{layers}: the next one, two or three agents of the axis, in decreasing order. Only the top agent of a layer, or an agent seated alone, can gain by a trade with an agent seated later, and there are nine types of pairs that could block. The size of the layer is chosen by looking at what the next three agents think of the last seated one, and the choice excludes all nine types. On the cycle the two ends meet. This creates a few new blocking pairs, which are removed by a special beginning and by reseating the last four to six agents. Theorem~\ref{thm:B}(a) rests on a lemma on two crossing single-peaked rankings, and Theorem~\ref{thm:C} on a short list of pairs of neighbourhoods that exclude a trade. In Theorem~\ref{thm:D} only the orientations of the couples matter, and part (c) builds long pieces without blocking pairs by a counting argument. For Theorem~\ref{thm:E} we seat every agent next to its best remaining one, set aside the few agents that would cause a block, and insert them later in places where everybody concerned is content.
+
+\section{Preliminaries}\label{sec:prelim}
+
+\paragraph{Notation.} A \emph{profile} gives every agent $x$ a strict ranking of the other agents. We write $x\colon p\pr q$ if $x$ prefers $p$ to $q$, and use chains such as $x\colon p\pr q\pr r$. The sign $<$ always refers to the order of the agents on an axis or to their numbers, never to preferences. An \emph{arrangement} is a bijection from the agents to the vertices of a graph $G$ with $n$ vertices. On the path we write it as an order $a_1a_2\dots a_n$, on the cycle as a cyclic order. The \emph{end agents} of an order are $a_1$ and $a_n$, all others are \emph{inner} agents. The \emph{distance} of two agents is their distance in $G$. If two agents $x$ and $y$ trade places, the new neighbours of $x$ are the old neighbours of $y$, except that $x$ and $y$ stay neighbours if they are adjacent.
+
+\paragraph{Comparison of sets.} Let $N$ and $O$ be sets of agents not containing $x$. Under RS the set $N$ \emph{beats} $O$ for $x$ if $N\ne O$ and there is an injection from $O$ into $N$ that sends every agent to an equal or better one. This is the case if and only if every positive additive utility that agrees with the ranking of $x$ gives $N$ more than $O$. (If there is no such injection, some set of the form $S=\{v:v$ is at least as good as $s\}$ has more members in $O$ than in $N$, by Hall's theorem; take utilities close to $1$ on $S$ and close to $0$ elsewhere.) An agent \emph{gains} by a trade if its new neighbourhood beats the old one. Two agents \emph{block} if both gain by trading places. An arrangement is \emph{RS-stable}, or \emph{stable}, if no two agents block. A trade of two blocking agents is called \emph{RS-improving}.
+
+We use the following facts throughout.
+\begin{enumerate}
+\item[(F0)] If $x$ and $y$ block, their vertices have the same degree. On the path an end agent and an inner agent never block.
+\item[(F1)] If the favourite of $x$ is a neighbour of $x$ and $x$ gains, the favourite is still a neighbour after the trade.
+\item[(F2)] If $|N|=|O|$, then $N$ beats $O$ if and only if $N\setminus O$ beats $O\setminus N$. So only the exchanged neighbours count. If some exchanged old neighbour is better than all new ones, or some new neighbour is worse than all exchanged old ones, or if the exchanged old neighbours can be matched with the new ones such that each old one is better than its new one, then $x$ does not gain.
+\item[(F3)] Let $x$ and $y$ be inner agents of an order at distance $1$ or $2$, let $w$ be the neighbour of $x$ on the side away from $y$, and let $z$ be the neighbour of $y$ on the side away from $x$. They block if and only if $x\colon z\pr w$ and $y\colon w\pr z$. The same holds in a cyclic order with $n\ge5$.
+\end{enumerate}
+For sets of equal size, $N$ beats $O$ if and only if $N\neq O$ and $|N\cap S|\ge|O\cap S|$ for all sets $S$ as above. This gives (F2). For (F3) note that the other neighbour of $x$ and of $y$ is a common neighbour, or it is the partner of the trade.
+
+The comparisons of Fishburn and G\"ardenfors are studied in \cite{Wi23} as well. For two sets of equal size, $N$ beats $O$ under G\"ardenfors' comparison if every agent of $N\setminus O$ is better than every agent of $O\setminus N$, and this is implied by Fishburn's comparison \cite[Section~2.1]{Wi23}. So on a graph in which all vertices have the same degree, an RS-stable arrangement is also stable under these two comparisons.
+
+\paragraph{Classes of profiles.} The following definitions are those of \cite{Wi23}. A profile is \emph{single-peaked} on a linear order of the agents, the axis, if for $p<q<r$ on the axis and every agent $x\notin\{p,q,r\}$,
+\begin{equation}\label{eq:SP}
+x\colon p\pr q\ \Rightarrow\ x\colon q\pr r,\qquad\qquad x\colon r\pr q\ \Rightarrow\ x\colon q\pr p .
+\end{equation}
+It is \emph{narcissistic single-peaked} if in addition the favourite of every agent is one of its neighbours on the axis. By \eqref{eq:SP} an equivalent condition is that every agent $x$ prefers $u$ to $v$ whenever $x<u<v$ or $v<u<x$: on each side the nearer agent is better. A profile is \emph{iteratively mutually best} if the agents can be split into pairs, with one agent left over if $n$ is odd, such that the members of each pair are each other's favourites after the earlier pairs are removed. Mutual profiles, globally ranked profiles and narcissistic single-peaked profiles are iteratively mutually best, the last two by \cite[Section~2.2]{Wi23}.
+
+\section{Narcissistic single-peaked profiles on the path}\label{sec:path}
+
+In this section and the next the profile is narcissistic single-peaked on the axis $1<2<\dots<n$. We use without further mention that on each side of an agent the nearer agent is better.
+
+\subsection{The construction}
+
+\emph{Start.} Let $i+1$ be the lowest agent whose favourite is on its left. Agent $n$ has this property and agent $1$ does not, so $1\le i\le n-1$. Seat $i+1,i,i-1,\dots,1$ in this order.
+
+\emph{Layers.} Suppose that some agents remain. Let $\ell$ be the last seated agent and $r_1<\dots<r_h$ the remaining ones. The seated agents are always the lowest ones on the axis, so the remaining agents are consecutive on the axis. We choose $k\in\{1,2,3\}$, seat $r_k,r_{k-1},\dots,r_1$ and repeat. These $k$ agents form a \emph{layer}, seated \emph{at} $\ell$. Its \emph{top} is $r_k$. If $k\ge2$, its \emph{bottom} is $r_1$, and if $k=3$, its \emph{middle} is $r_2$. If $k=1$, the agent is seated \emph{alone}.
+
+Call $r_j$ \emph{anchored} at $\ell$ if $j=h$ or $r_j\colon\ell\pr r_{j+1}$. An anchored $r_j$ prefers $\ell$ to all $r_{j'}$ with $j'>j$.
+\begin{itemize}
+\item \emph{Rule 0.} If one of $r_1,r_2,r_3$ is anchored, let $k$ be the least index of an anchored agent.
+\end{itemize}
+Otherwise $h\ge4$, and for $j=1,2,3$ we put $t_j=\max\{j'>j: r_j\colon r_{j'}\pr\ell\}$. Then $t_j\ge j+1$, and for $j'>j$ we have $r_j\colon r_{j'}\pr\ell$ if and only if $j'\le t_j$.
+\begin{itemize}
+\item \emph{Rule I.} If $t_1\le4$ and $t_1\le t_2$, let $k=1$.
+\item \emph{Rule II.} Otherwise, if $t_3\ge t_2$, or $t_3\ge6$, or $t_3=5$ and $r_4$ is anchored, let $k=2$.
+\item \emph{Rule III.} Otherwise let $k=3$.
+\end{itemize}
+The rules need only comparisons of $\ell$ with $r_1,\dots,r_6$. So the whole order is found with $O(n)$ comparisons. Figure~\ref{fig:layers} shows an example.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=0.82cm,y=0.27cm,every node/.style={font=\footnotesize}]
+\draw[->] (0.3,0.2)--(12.8,0.2) node[right] {seat};
+\draw[->] (0.3,0.2)--(0.3,13) node[above] {axis};
+\draw[rounded corners,fill=black!8] (0.6,0.5) rectangle (3.4,3.6);
+\foreach \a/\b/\c/\d in {4/4/4/4,5/6/5/6,7/7/7/7,8/8/8/8,9/9/9/9,10/12/10/12}
+  \draw[rounded corners,fill=black!8] (\a-0.4,\c-0.55) rectangle (\b+0.4,\d+0.55);
+\foreach \s/\a in {1/3,2/2,3/1,4/4,5/6,6/5,7/7,8/8,9/9,10/12,11/11,12/10}
+  \node[inner sep=0pt] at (\s,\a) {$\a$};
+\node at (2,4.6) {start};
+\node at (4,5.5) {I};
+\node at (5.5,7.6) {0};
+\node at (7,8.5) {I};
+\node at (8,9.5) {I};
+\node at (9,10.5) {0};
+\node at (11,13.3) {0};
+\end{tikzpicture}
+\caption{The order $3,2,1,4,6,5,7,8,9,12,11,10$, which the construction gives for the agents $1,\dots,12$ at the points $0,6,7,9,15,17,26,31,33,38,39,41$ of a line, ranking each other by distance. Each box is the start or a layer, with the rule that chooses its size.}\label{fig:layers}
+\end{figure}
+
+\begin{lemma}\label{lem:bottom}
+Let $x$ be the bottom or the middle of a layer seated at $\ell$. Then $x$ prefers $x+1$ to every agent $v\le\ell$ and to every agent seated after the layer. If $x$ trades places, $x+1$ is not among its new neighbours, and all new neighbours, except possibly $x-1$ if $x$ is the middle, are at most $\ell$ or seated after the layer, then $x$ does not gain.
+\end{lemma}
+\begin{proof}
+If $k\ge2$, then $r_1$ is not anchored at $\ell$, and if $k=3$, then $r_2$ is not anchored: under Rule 0 because $k$ is the least index, under Rules II and III because none of $r_1,r_2,r_3$ is anchored. So $x\colon x+1\pr\ell$, and $\ell$ is at least as good as every $v\le\ell$. Agents seated after the layer are above $x+1$ on the axis, so $x+1$ is nearer. The last claim follows from (F2): $x$ gives up $x+1$, and if it keeps $x-1$, it exchanges $x+1$ for a worse agent; otherwise $x+1$ is better than all new neighbours.
+\end{proof}
+
+\begin{lemma}\label{lem:types}
+Let $x$ and $y$ be inner agents seated in layers, $x$ before $y$, and suppose that they block. Let $w$ be the left neighbour of $x$ and $z$ the right neighbour of $y$. Then $x$ is the top of its layer or alone, $x\colon z\pr w$, and one of the following holds.
+\begin{enumerate}
+\item[\textup{(1)}] The layer of $x$ is $(x,x-1)$ and $y=x-1$.
+\item[\textup{(2)}] The layer of $x$ is $(x,x-1,x-2)$ and $y=x-2$.
+\item[\textup{(3)}] $x$ is alone, $y$ is alone and comes next.
+\item[\textup{(4)}] $x$ is alone, and the next layer is $(y+1,y)$.
+\item[\textup{(5)}] $x$ is alone, the next agent is alone, and $y$ is alone and comes next.
+\item[\textup{(6)}] $x$ is alone, the next layer has size $2$ or $3$, and $y$ is alone and comes next.
+\item[\textup{(7)}] The layer of $x$ is $(x,x-1)$, and $y$ is alone and comes next.
+\item[\textup{(8)}] The layer of $x$ is $(x,x-1,x-2)$, $y$ is alone and comes next, and $x\colon z\pr x-1$.
+\item[\textup{(9)}] The layer of $x$ is $(x,x-1,x-2)$, and $y$ is the bottom of the next layer.
+\end{enumerate}
+In the cases \textup{(1)} to \textup{(8)} moreover $y\colon w\pr z$.
+\end{lemma}
+\begin{proof}
+Suppose that $x$ is a bottom or a middle. Then the new neighbours of $x$ are $x-1$, if $x$ is the middle and $y$ is $x-1$ or the agent after it, and agents seated after the layer. This contradicts Lemma~\ref{lem:bottom}. So $x$ is a top or alone, and $w$ is lower on the axis than all agents of its layer and of the later layers. Let $g$ be the right neighbour of $x$ and $p$ the left neighbour of $y$. So $g=x-1$, or $x$ is alone and $g$ is the first agent of the next layer.
+
+\emph{The agent $y$ is a bottom or alone, and $y\colon w\pr z$.} We have $y\colon p\pr w$. This is clear if $p<y$, since $w<p$, as $p$ is $x$ or seated after $x$. If $p>y$, then $p=y+1$ and $y$ is a bottom or a middle, and we use Lemma~\ref{lem:bottom}, as $w$ is at most the agent before the layer of $y$. So $y\colon w\pr z$, since otherwise the new neighbour $w$ is worse for $y$ than both old ones. If $y$ were a middle or the top of a layer of size at least $2$, then $w<z=y-1$ and $y\colon z\pr w$. So $y$ is a bottom or alone, and $z$ is seated after the layer of $y$.
+
+\emph{We have $x\colon z\pr w$.} Otherwise $z$ is worse for $x$ than $w$, and also worse than $g$: if $g=x-1$, then $x\colon g\pr w$, and if $g>x$, then $x<g<z$. So $x$ does not gain.
+
+\emph{Distance $1$ or $2$.} In the layer of $x$ only a bottom $y$ is possible, which gives (1) and (2). If $y$ comes next after the layer of $x$, it is alone, and we have (3) or (7). Otherwise $x$ is alone and one agent is between $x$ and $y$. Then $y$ is the bottom of the next layer, or the next agent is alone and so is $y$. These are (4) and (5).
+
+\emph{Distance at least $3$.} Then $y$ is in a later layer than $x$. It exchanges $p,z$ for $w,g$, where $y\colon p\pr w\pr z$. So it gains only if $y\colon g\pr p$. The agent $x$ exchanges $w,g$ for $p,z$, where $x\colon g\pr w$, for $g>x$ because of $x\colon g\pr z\pr w$. So it gains only if $x\colon p\pr g$ or $x\colon z\pr g$.
+
+Let $x$ not be alone, so $g=x-1$. If $y$ is alone, then $p<y$, and $y\colon g\pr p$ gives $p<g$. So $p=x-2$, the layer of $x$ has size $3$, and $y$ comes next. As $x\colon g\pr p$, we have $x\colon z\pr x-1$. This is (8). If $y$ is a bottom, then $p=y+1$, and by Lemma~\ref{lem:bottom} $g=x-1$ is higher than the agent before the layer of $y$. So this agent is $x-2$, and we have (9).
+
+Let $x$ be alone. Then $x<g<z$ gives $x\colon g\pr z$. So $x\colon p\pr g$, that is, $p<g$, and $p$ is in the layer of $g$. If $y$ were in this layer too, then $y<p<g$ would contradict $y\colon g\pr p$. So $y$ comes next after this layer. It is the first agent of its layer, hence alone. This is (6).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:A}\textup{(a)}]
+Let the order be given by the construction. The first agent $i+1$ is next to its favourite $i$. So the two end agents do not block, and by (F0) only two inner agents can block.
+
+\emph{Agents of the start.} Let $x\le i$. By the choice of $i$ the favourite of $x$ is $x+1$, and this is the left neighbour of $x$. Suppose that $x$ and an inner agent $y$ block. By (F1) $y$ is $x+1$, or $y$ sits next to $x+1$ on its other side, that is, $y=x+2$. In both cases $y\le i$, since $i+1$ is an end agent, so the left neighbour $y+1$ of $y$ is the favourite of $y$, and it is not a neighbour of $y$ after the trade. This contradicts (F1).
+
+\emph{Agents of the layers.} Let $x$ and $y$ be as in Lemma~\ref{lem:types}. Let the layer of $x$ be seated at $w=\ell$ with remaining agents $r_1<\dots<r_h$. The agent $z$ is seated after the layer of $x$. Let $j$ be its index, $z=r_j$. We have $x\colon r_j\pr\ell$ in all cases. If the layer was chosen by Rule 0, then $x$ is anchored, a contradiction.
+
+\emph{Rule I.} Here $x=r_1$ is alone and $j\le t_1\le4$. In the cases (3) and (4) we have $y=r_2$ and $j\ge3$, so $j\le t_1\le t_2$ gives $y\colon z\pr\ell$, a contradiction. In case (5) $y=r_3$ and $j=4$, but $r_3\colon r_4\pr\ell$ since $r_3$ is not anchored. In case (6) $j\ge5$.
+
+\emph{Rule II.} Here the layer is $(r_2,r_1)$ and $j\le t_2$. In case (1) $y=r_1$ and $j\in\{3,4,5\}$, and $y\colon\ell\pr z$ gives $t_1<j$. So $t_1\le4$ and $t_1<t_2$, and Rule I would have applied. In case (7) $y=r_3$ and $4\le j\le6$, and $y\colon\ell\pr z$ gives $t_3<j\le t_2$. So $t_3\le5$, and since Rule II applied, $t_3=5$, $j=6$ and $r_4$ is anchored at $\ell$. But then $r_4\colon r_3\pr\ell\pr r_5$. So $r_4$ is anchored at $r_3$, and by Rule 0 it is seated alone after $r_3$. So $z=r_4$, a contradiction.
+
+\emph{Rule III.} Here the layer is $(r_3,r_2,r_1)$ and $j\le t_3$. Rule II does not apply, so $4\le t_3<t_2$, $t_3\le5$, and $r_4$ is not anchored if $t_3=5$. Rule I does not apply, so $t_1\ge5$ or $t_1>t_2\ge5$, and $t_1\ge5$ in both cases. In case (2) $y=r_1$ and $y\colon\ell\pr z$, so $t_1<j\le t_3\le5$, a contradiction. In case (8) $y=r_4$ and $5\le j\le t_3\le5$, so $z=r_5$ and $t_3=5$, and $y\colon\ell\pr z$ says that $r_4$ is anchored, a contradiction. In case (9) $j\ge6>t_3$.
+\end{proof}
+
+\begin{remark}\label{rem:use}
+The proof for two agents in layers uses only that the agents seated before the first layer are lower on the axis than all others. It uses the choice of the layers after $x$ only in two places: in Lemma~\ref{lem:types} for a bottom or middle $y$ of a later layer, and in case (7) under Rule II, where $r_4$ comes next if it is anchored at $r_3$. In all other cases it only matters which index $z$ has.
+\end{remark}
+
+\section{Narcissistic single-peaked profiles on the cycle}\label{sec:cycle}
+
+For $3\le n\le14$ Theorem~\ref{thm:A}(b) is proved by computer: every narcissistic single-peaked profile has a stable cyclic order that consists of layers of sizes $1,2,3$, starting with the layer of agent $1$ (Section~\ref{sec:comp}). There are at most $3136$ such orders for each of these $n$. Let $n\ge15$.
+
+\subsection{The cyclic order}
+
+\emph{Start.} Suppose that $2,1$ are seated and make one step of the construction of Section~\ref{sec:path} with $\ell=1$ and remaining agents $3,\dots,n$. We say that \emph{case A} holds if this step chooses the layer $(4,3)$ and $4\colon n-2\pr3$. The cyclic order starts with
+\begin{itemize}
+\item $2,1$ if case A does not hold;
+\item $4,5,6,3,2,1$ if case A holds and $6\colon3\pr9$;
+\item $1,2,3$ if case A holds and $6\colon9\pr3$.
+\end{itemize}
+Then the layers of Section~\ref{sec:path} are seated, from the last agent of the start to the end. Write $a_1a_2\dots a_n$ for the resulting cyclic order, $v=a_1$, $u=a_2$, $e=a_n$, $d=a_{n-1}$. So $e$ has the neighbours $d$ and $v$.
+
+\emph{Tail.} In two cases the last $R$ agents $r_1<\dots<r_R$ are reseated. Let $\ell$ be the agent seated before them.
+\begin{itemize}
+\item[$(*)$] The last layers are $r_1$ alone, seated by Rule I, then a layer of size $R-2\in\{2,3\}$, then $r_R=n$ alone, and $r_1\colon v\pr r_{R-1}$.
+\item[$(**)$] The start is $2,1$, $R=4$, the last layers are $r_1$ alone, seated by Rule I, and $(r_4,r_3,r_2)$, and $r_1\colon1\pr r_4$.
+\end{itemize}
+If $R=4$, the new order of the last four agents is $r_1r_2r_4r_3$ if $r_2\colon r_4\pr r_1$ and $r_3\colon r_1\pr r_4$, and $r_1r_2r_3r_4$ otherwise. If $R=5$, it is
+\begin{itemize}
+\item $r_2r_1r_4r_3r_5$ if $r_2\colon\ell\pr r_4$;
+\item otherwise $r_1r_2r_4r_3r_5$ if $r_2\colon r_1\pr r_5$;
+\item otherwise $r_3r_4r_2r_1r_5$ if $\ell$ was not seated alone by Rule I;
+\item otherwise the last six agents $q_1=\ell$, $q_{j+1}=r_j$ are reseated as $q_2q_1q_6q_3q_4q_5$.
+\end{itemize}
+We call the reseated agents the \emph{tail}. We keep the letters $u,v,d,e$ for the new cyclic order. In the last case we write $\ell$ for the agent before $q_1$ from now on. As $n\ge15$, a tail of $4$, $5$ or $6$ agents is preceded by at least $11$, $10$ or $9$ agents, respectively. In every case $e\ge n-2$.
+
+\begin{theorem}\label{thm:cycle}
+For $n\ge15$ the cyclic order described above is RS-stable for every narcissistic single-peaked profile.
+\end{theorem}
+
+\subsection{Agents of the start}\label{sec:start}
+
+\emph{Consequences of case A.} The agent $4$ prefers $n-2$, hence each of $5,\dots,n-2$, to $3$, so its favourite is $5$. It also follows that $4$ is not anchored at $1$. So the layer $(4,3)$ was chosen by Rule II, and none of $3,4,5$ is anchored. In the notation of Section~\ref{sec:path} we have $r_j=j+2$ and $t_2\ge n-4\ge11$. Rule I does not apply, so $t_1\ge5$. By Rule II, $t_3\ge5$. Therefore
+\begin{equation}\label{eq:A}
+3\colon7\pr1,\qquad 5\colon7\pr1,\qquad 4\colon5,\dots,n-2\pr3 .
+\end{equation}
+
+We show that no agent of the start blocks with any other agent, except for trades with $e$, which are treated in Sections~\ref{sec:e} and~\ref{sec:tail}, and for the case \eqref{eq:two} below, which is treated there too. We consider trades with agents seated before the tail, if there is one; pairs with an agent of the tail are treated in Section~\ref{sec:tail}. Let $T$ be the top of the first layer. All agents seated after the start are above it on the axis.
+
+\emph{Start $2,1$.} Agent $1$ has its favourite $2$ as neighbour. By (F1) it can only trade with $2$ or with $e$. If it trades with $2$, it exchanges $T$ for $e>T$ and does not gain.
+
+Agent $2$ has the neighbours $e$ and $1$. Let it trade with $T$, whose neighbours are $1$ and $z$. Then $T$ exchanges $z$ for $e$. If $T$ is alone, then $T<z<e$, so $T\colon z\pr e$. If $T=5$, then $z=4$. If the layer was chosen by Rule 0, then $5$ is anchored at $1$; if it was chosen by Rule III, then $t_3\le5$, that is, $5\colon1\pr8$. In both cases $5\colon4\pr1\pr e$. If $T=4$, then $z=3$. If $4$ is anchored at $1$, then $4\colon3\pr1\pr e$. If not, then, since case A does not hold, $4\colon3\pr n-2$, and $e\ge n-2$ gives $4\colon3\pr e$. So $T$ does not gain.
+
+Let agent $2$ trade with an agent $y\neq e$ seated after $T$. Then $y$ gets $e$ and $1$. If $y$ is a bottom, it does not gain by Lemma~\ref{lem:bottom}, since $e$ is seated later. If $y$ is a middle, then $e$ is $y-1$ or seated after the layer, and again $y$ does not gain. If $y$ is a top of a layer of size at least $2$, then $1$ is worse for $y$ than both old neighbours. So $y$ is alone. Its left neighbour $p$ is better than $1$. So $y$ gains only if
+\begin{equation}\label{eq:two}
+y\colon e\pr p\pr1\pr z,\qquad z\text{ the right neighbour of }y,\ z\neq e .
+\end{equation}
+
+\emph{Start $1,2,3$.} The remaining agents are $r_j=j+3$, seated at $\ell=3$. By \eqref{eq:A} $4\colon n-2\pr3$, so $r_1$ is not anchored and $t_1\ge5$. So the first layer has size at least $2$. If it had size $3$, then $6$ would be anchored at $3$ or $t_3\le5$, and in both cases $6\colon3\pr9$. So the first layer is $(5,4)$, and the cyclic order is $e,1,2,3,5,4,z',\dots$.
+\begin{itemize}
+\item Agent $1$ keeps its favourite $2$, so it can trade only with $2$, which would exchange $3$ for $e$, or with $3$, which would exchange $5$ for $e$. Neither gains.
+\item Agent $2$ and $3$: $3$ would exchange $5$ for $1$, but $3\colon5\pr7\pr1$. Agent $2$ and $5$: $5$ would exchange $4$ for $1$. For any later $y\neq e$ both neighbours of $y$ are above $3$, and $2$ prefers $3$ to them.
+\item Agent $3$ and $5$: $5$ would exchange $4$ for $2$. Agent $3$ and $4$: $4$ would exchange $z'\le n-2$ for $2$, but $4\colon z'\pr3\pr2$. Let $y=z'$, with right neighbour $z$. It would exchange $4,z$ for $2,5$, where $y\colon5\pr4\pr2$, so it gains only if $y\colon2\pr z$. Then $z\neq y-1$, so $y$ is alone, $y=6$ and $z\in\{7,8,9\}$. But then $6\colon3\pr2\pr z$ and $6\colon3\pr9$, a contradiction. For any later $y\ne e$ both neighbours of $y$ are above $5$, and $3$ prefers $5$ to them.
+\end{itemize}
+
+\emph{Start $4,5,6,3,2,1$.} Here $e\ge9$ and $6\colon3\pr9$, hence $6\colon3\pr e$, and $T\ge7$.
+\begin{itemize}
+\item Agent $4$ keeps its favourite $5$. With $5$: $5$ would exchange $6$ for $e$. With $6$: $6$ would exchange $3$ for $e$. Neither gains.
+\item Agent $5$ has its favourite $4$ or $6$ as neighbour and keeps it. If it is $6$, then $5$ can trade with $6$ or $3$, and would exchange $4$ for $3$ or for $2$. If it is $4$, then $5$ can trade with $4$, and would exchange $6$ for $e$, or with $e$.
+\item Agent $6$ has the neighbours $5$ and $3$. With $3$: it would exchange $5$ for $2$. With $2$: it would exchange $5$ for $1$. With $1$ and with $T$: it would get $2$ or $1$, which is worse than both old neighbours. Let $y$ be a later agent, $y\ne e$; it would get $5$ and $3$. If $y$ is a bottom, its right neighbour $z$ is at least $9$, and $6\colon3\pr z$, so $z$ is worse for $6$ than both old neighbours. If $y$ is a middle, it loses its favourite. If $y$ is a top of a layer of size at least $2$, it prefers $y-1$ to $5$ and $3$. If it is alone, it prefers its left neighbour, which is at least $7$, to $5$ and $3$.
+\item Agent $3$ has the neighbours $6$ and $2$, and $3\colon6\pr7\pr1$. With $2$: $3$ would exchange $6$ for $1$. With $1$: it would exchange $6$ for $T$. For a later $y\neq e$ all new neighbours of $3$ are $1$ or above $6$, and $3$ prefers $6$ to them.
+\item Agent $2$ has the neighbours $3$ and $1$. With $1$ and with $T$: it would exchange $3$ for an agent above $6$. For a later $y\neq e$ it would get two agents above $6$. In all cases $3$ is better.
+\item Agent $1$ keeps its favourite $2$ and can trade only with $2$ and $3$, which was treated.
+\end{itemize}
+
+\subsection{No tail}\label{sec:e}
+
+Suppose that neither $(*)$ nor $(**)$ holds, so the order consists of the start and the layers.
+
+\emph{Two agents $\ne e$ after the start.} They do not block, by the proof of Theorem~\ref{thm:A}(a) and Remark~\ref{rem:use}.
+
+\emph{The case \eqref{eq:two}.} Here the start is $2,1$ and $y$ is alone. As $e$ is better than $z$ for $y$, and both are above $y$, we have $e<z$. So $z$ is the top of the last layer and $e$ is in this layer. Moreover $y\colon e\pr p$, so $y$ is not anchored at $p$. So $y$ was seated by Rule I with at least four agents left, including $y$, and the last layer has size $3$. This is $(**)$ with $r_1=y$, a contradiction.
+
+\emph{Trades with $e$.} The last layer has size at least $2$ and the bottom $e$, and then $d=e+1$, or $e=n$ is alone, and then $d$ is the last agent of the layer before. In the first case let $\ell'$ be the agent before the last layer. By Lemma~\ref{lem:bottom} $e$ prefers $d$ to every agent at most $\ell'$. At least $12$ agents precede the last layer, while the start, a first layer of size $1$ and the second layer have at most $10$ agents. In the second case $e$ prefers $d$ to every agent below $d$, and at least $11$ agents precede the last two layers. The start and the first layer have at most $9$ agents. Let $e$ and $y$ block.
+
+Suppose that $y$ is in the start or in the first layer. If $y=a_1$, then $e$ exchanges $d$ for $u$ and does not gain. If $y$ is the last agent of a first layer of size at least $2$, then it is a bottom and has the neighbours $y+1$ and $T'$, the top of the second layer. It would get $d>T'>y+1$, which is worse than both, and does not gain. In all other cases the neighbours of $y$ are in the start or in the first layer, or $y$ is alone in the first layer and its right neighbour is $T'$. By the numbers above $e$ prefers $d$ to all of them and does not gain.
+
+So $y$ is after the first layer. In particular its left neighbour $p$ satisfies $y\colon p\pr v$, unless $p=y+1$. By the trade $y$ gets $d$ and $v$, or, if $y=d$, it exchanges its left neighbour for $v$.
+
+If $y$ is a bottom or a middle, it does not gain by Lemma~\ref{lem:bottom}: $v$ is at most the agent before its layer, and $d$, or $e$ if $y=d$, is seated after the layer or is $y-1$. If $y=d$ is a top or alone, it exchanges $p$ for $v$ and does not gain. If $y\neq d$ is a top of a layer of size at least $2$, then $v$ is worse for $y$ than both old neighbours. So $y\ne d$ is alone. Let $T$ be its right neighbour. Since $v$ is worse than $p$, $y$ gains only if $y\colon d\pr p\pr v\pr T$. So $d$ is nearer to $y$ than $T$, that is, $d$ belongs to the layer of $T$ and $d<T$. If $e$ belongs to this layer too, then $T=e+2$, $d=e+1$, and $e\colon d\pr T$ and $e\colon d\pr p$, so $e$ does not gain. So $e=n$ is alone and $d$ is the bottom of the layer of $T$. As $y$ is not anchored at $p$, it was seated by Rule I. This is $(*)$ with $r_1=y$, $r_{R-1}=T$, a contradiction.
+
+\subsection{The tail}\label{sec:tail}
+
+Let $(*)$ or $(**)$ hold. We collect facts on the agents $r_1,\dots,r_R$ before the reseating. Agents of a layer of size at least $2$ that are not its top are not anchored, and $r_1,r_2,r_3$ are not anchored at $\ell$, since $r_1$ was seated by Rule I.
+\begin{itemize}
+\item[$(*)$] $R=4$: $r_1\colon r_2\pr\ell\pr v\pr r_3$;\quad $r_2\colon r_3\pr r_1$;\quad $r_3\colon r_4\pr\ell$.
+\item[$(**)$] $R=4$: $r_1\colon r_2\pr\ell\pr1\pr r_4$;\quad $r_2\colon r_3\pr r_1$;\quad $r_3\colon r_4\pr r_1$.
+\item[$(*)$] $R=5$: $r_1\colon r_2\pr\ell\pr v\pr r_4$;\quad $r_2\colon r_3\pr r_1$;\quad $r_3\colon r_4\pr r_1$;\quad $r_4\colon r_1\pr r_5$.
+\end{itemize}
+For the last fact note that the layer $(r_4,r_3,r_2)$ was seated at $r_1$ with four agents left. Rule III would need $4\le t_3<t_2\le4$. So Rule 0 was used, and $r_4$ is anchored at $r_1$. If $\ell$ was seated alone by Rule I, with left neighbour $\ell'$, then
+\begin{equation}\label{eq:lp}
+\ell\colon\ell'\pr r_4 ,
+\end{equation}
+because $\ell$ was the first and $r_4$ the fifth of the agents remaining at $\ell'$, and $t_1\le4$ there. For the last tail, with six agents, these facts read: $q_1\colon q_2\pr\ell\pr q_5$; $q_2\colon q_3\pr q_1\pr v\pr q_5$; $q_3\colon q_4\pr q_2$; $q_4\colon q_5\pr q_2$; $q_5\colon q_2\pr q_6$, and the case distinction gives $q_3\colon q_6\pr q_2$. If the agent $\ell$ before $q_1$ was seated alone by Rule I with left neighbour $\ell'$, then $\ell\colon\ell'\pr q_4$.
+
+\begin{lemma}\label{lem:tail}
+Each tail $s_1s_2\dots s_R$, $s_R=e$, has the following properties.
+\begin{enumerate}
+\item[\textup{(i)}] $s_1$ is one of the three lowest agents of the tail, and $s_1\colon s_2\pr\ell$.
+\item[\textup{(ii)}] Each of $s_2,\dots,s_{R-1}$ prefers one of its two neighbours to $\ell$.
+\item[\textup{(iii)}] $e\colon d\pr\ell$.
+\item[\textup{(iv)}] No two agents of the tail block. If $\ell$ was seated alone by Rule I, it blocks with no agent of the tail.
+\item[\textup{(v)}] If $a_1a_2=2,1$, none of $s_1,\dots,s_{R-1}$ gains by a trade with $a_1$.
+\item[\textup{(vi)}] The two lowest agents of the tail are not the two neighbours of one agent.
+\end{enumerate}
+\end{lemma}
+
+\begin{table}[!t]
+\centering\footnotesize
+\begin{tabular}{@{}p{0.98\textwidth}@{}}
+\hline
+\textbf{Tail} $r_1r_2r_3r_4$; not both $r_2\colon r_4\pr r_1$ and $r_3\colon r_1\pr r_4$.\\[2pt]
+$r_1r_2$: $r_2\colon r_3\pr\ell$;\ \ $r_1r_3$: $r_1\colon\ell\pr r_4$;\ \ $r_1r_4$: $r_1\colon r_2\pr r_3,v$;\ \ $r_2r_3$: excluded by the case;\ \ $r_2r_4$: $r_2\colon r_1\pr v$;\ \ $r_3r_4$: $r_3\colon r_2\pr v$.\\
+With $\ell$:\ \ $\ell r_1$: $r_1\colon r_2\pr\ell'$;\ \ $\ell r_2$: $r_2\colon r_3\pr\ell'$;\ \ $\ell r_3$: $\ell\colon r_1\pr r_2$, $\ell'\pr r_4$;\ \ $\ell r_4$: $\ell\colon r_1\pr r_3$, $\ell'\pr v$.\\[3pt]
+\hline
+\textbf{Tail} $r_1r_2r_4r_3$; $r_2\colon r_4\pr r_1$ and $r_3\colon r_1\pr r_4$, so we are in case $(*)$.\\[2pt]
+$r_1r_2$: $r_1\colon\ell\pr r_4$;\ \ $r_1r_4$: $r_1\colon\ell\pr r_3$;\ \ $r_1r_3$: $r_1\colon r_2\pr r_4,v$;\ \ $r_2r_4$: $r_4\colon r_3\pr r_1$;\ \ $r_2r_3$: $r_2\colon r_1\pr v$;\ \ $r_4r_3$: $r_4\colon r_2\pr v$.\\
+With $\ell$:\ \ $\ell r_1$: $r_1\colon r_2\pr\ell'$;\ \ $\ell r_2$: $\ell\colon\ell'\pr r_4$;\ \ $\ell r_4$: $r_4\colon r_2\pr r_1$, $r_3\pr\ell'$;\ \ $\ell r_3$: $\ell\colon r_1\pr r_4$, $\ell'\pr v$.\\[3pt]
+\hline
+\textbf{Tail} $r_2r_1r_4r_3r_5$; $r_2\colon\ell\pr r_4$.\\[2pt]
+$r_2r_1$: $r_2\colon\ell\pr r_4$;\ \ $r_2r_4$: $r_4\colon r_3\pr\ell$;\ \ $r_2r_3$: $r_2\colon\ell\pr r_4$, $r_1\pr r_5$;\ \ $r_2r_5$: $r_2\colon\ell,r_1\pr v$;\ \ $r_1r_4$: $r_1\colon r_2\pr r_3$;\ \ $r_1r_3$: $r_1\colon r_2\pr r_5$;\ \ $r_1r_5$: $r_1\colon r_2\pr r_3,v$;\ \ $r_4r_3$: $r_4\colon r_1\pr r_5$;\ \ $r_4r_5$: $r_4\colon r_1\pr v$;\ \ $r_3r_5$: $r_3\colon r_4\pr v$.\\
+With $\ell$:\ \ $\ell r_2$: $r_2\colon r_1\pr\ell'$;\ \ $\ell r_1$: $\ell\colon\ell'\pr r_4$;\ \ $\ell r_4$: $r_4\colon r_1\pr\ell'$, $r_3\pr r_2$;\ \ $\ell r_3$: $\ell\colon\ell'\pr r_4$, $r_2\pr r_5$;\ \ $\ell r_5$: $r_5\colon r_3\pr r_2,\ell'$.\\[3pt]
+\hline
+\textbf{Tail} $r_1r_2r_4r_3r_5$; $r_2\colon r_4\pr\ell$ and $r_2\colon r_1\pr r_5$.\\[2pt]
+$r_1r_2$: $r_1\colon\ell\pr r_4$;\ \ $r_1r_4$: $r_4\colon r_3\pr\ell$;\ \ $r_1r_3$: $r_1\colon r_2\pr r_4,r_5$;\ \ $r_1r_5$: $r_1\colon r_2\pr r_3,v$;\ \ $r_2r_4$: $r_4\colon r_3\pr r_1$;\ \ $r_2r_3$: $r_2\colon r_1\pr r_5$;\ \ $r_2r_5$: $r_2\colon r_1,r_4\pr v$;\ \ $r_4r_3$: $r_4\colon r_2\pr r_5$;\ \ $r_4r_5$: $r_4\colon r_2\pr v$;\ \ $r_3r_5$: $r_3\colon r_4\pr v$.\\
+With $\ell$:\ \ $\ell r_1$: $r_1\colon r_2\pr\ell'$;\ \ $\ell r_2$: $\ell\colon\ell'\pr r_4$;\ \ $\ell r_4$: $\ell\colon r_1\pr r_2,r_3$;\ \ $\ell r_3$: $\ell\colon\ell'\pr r_4,r_5$;\ \ $\ell r_5$: $\ell\colon r_1\pr r_3$, $\ell'\pr v$.\\[3pt]
+\hline
+\textbf{Tail} $r_3r_4r_2r_1r_5$; $r_2\colon r_4\pr\ell$ and $r_2\colon r_5\pr r_1$, and $\ell$ was not seated alone by Rule I.\\[2pt]
+$r_3r_4$: $r_4\colon r_2\pr\ell$;\ \ $r_3r_2$: $r_2\colon r_1\pr\ell$;\ \ $r_3r_1$: $r_1\colon r_2\pr\ell,r_4$;\ \ $r_3r_5$: $r_3\colon r_4\pr r_1,v$;\ \ $r_4r_2$: $r_4\colon r_3\pr r_1$;\ \ $r_4r_1$: $r_4\colon r_3\pr r_5$;\ \ $r_4r_5$: $r_4\colon r_3\pr r_1$, $r_2\pr v$;\ \ $r_2r_1$: $r_2\colon r_4\pr r_5$;\ \ $r_2r_5$: $r_2\colon r_4\pr v$;\ \ $r_1r_5$: $r_1\colon r_2\pr v$.\\[3pt]
+\hline
+\textbf{Tail} $q_2q_1q_6q_3q_4q_5$.\\[2pt]
+$q_2q_1$: $q_2\colon\ell\pr q_6$;\ \ $q_2q_6$: $q_6\colon q_3\pr\ell$;\ \ $q_2q_3$: $q_2\colon\ell,q_1\pr q_6$;\ \ $q_2q_4$: $q_2\colon\ell,q_1\pr q_5$;\ \ $q_2q_5$: $q_2\colon\ell,q_1\pr v$;\ \ $q_1q_6$: $q_1\colon q_2\pr q_3$;\ \ $q_1q_3$: $q_1\colon q_2\pr q_4$;\ \ $q_1q_4$: $q_1\colon q_2\pr q_3,q_5$;\ \ $q_1q_5$: $q_1\colon q_2\pr q_4,v$;\ \ $q_6q_3$: $q_3\colon q_4\pr q_1$;\ \ $q_6q_4$: $q_4\colon q_5\pr q_1$;\ \ $q_6q_5$: $q_6\colon q_1,q_3\pr v$;\ \ $q_3q_4$: $q_4\colon q_5\pr q_6$;\ \ $q_3q_5$: $q_3\colon q_6\pr v$;\ \ $q_4q_5$: $q_4\colon q_3\pr v$.\\
+With $\ell$:\ \ $\ell q_2$: $q_2\colon q_1\pr\ell'$;\ \ $\ell q_1$: $\ell\colon\ell'\pr q_6$;\ \ $\ell q_6$: $q_6\colon q_1\pr\ell'$, $q_3\pr q_2$;\ \ $\ell q_3$: $\ell\colon\ell'\pr q_4,q_6$;\ \ $\ell q_4$: $\ell\colon q_2\pr q_3$, $\ell'\pr q_5$;\ \ $\ell q_5$: $\ell\colon\ell'\pr q_4,v$.\\
+\hline
+\end{tabular}
+\caption{Proof of Lemma~\ref{lem:tail}(iv). For each pair one agent is named that does not gain, with a reason from (F2): each entry $o\pr p$ compares an exchanged old neighbour $o$ with a new neighbour $p$. ``$o\pr p,p'$'' says that $o$ is better than both new neighbours, ``$o,o'\pr p$'' that $p$ is worse than both exchanged old ones. All relations follow from the facts listed before the lemma, from the case, and from the axis, on which $v<\ell'<\ell<r_1<\dots<r_5$ and $v<\ell'<\ell<q_1<\dots<q_6$. The lines ``With $\ell$'' are for $\ell$ seated alone by Rule I, with left neighbour $\ell'$.}\label{tab:tails}
+\end{table}
+
+\begin{proof}
+(i), (ii), (iii) and (vi) are read off from the orders. For an agent of the tail every lower agent of the tail is nearer than $\ell$, so only a few cases need a fact. These are $r_1\colon r_2\pr\ell$ in (i) for the tails that begin with $r_1$ and in (ii) for the tails $r_2r_1r_4r_3r_5$ and $r_3r_4r_2r_1r_5$; $r_3\colon r_4\pr\ell$ in (i) for $r_3r_4r_2r_1r_5$, in (ii) for $r_2r_1r_4r_3r_5$ and $r_1r_2r_4r_3r_5$, and in (iii) for $r_1r_2r_4r_3$; and $q_1\colon q_2\pr\ell$ and $q_3\colon q_4\pr q_2$ in (ii) for the last tail.
+
+(iv) is Table~\ref{tab:tails}.
+
+(v) Here $v=2$ and $u=1$, so an agent $y=s_j$ gets $e$ and $1$, or, if $y=d$, it exchanges its left neighbour for $1$. If $1$ is worse for $y$ than both old neighbours (for $y=d$: than the left one), $y$ does not gain. This is the case if each of these neighbours is lower than $y$ or preferred by $y$ to a lower agent. It holds for all $s_1,\dots,s_{R-1}$ except possibly $r_1$ in the third tail and $q_1$ in the last one, by the facts and the case; for $r_2$ in the tail $r_1r_2r_4r_3$ by $r_2\colon r_4\pr r_1$. For the two exceptions the neighbour $r_2$ of $r_1$ is better than $e=r_5$, being nearer, and better than $1$; in the same way $q_1$ prefers $q_2$ to $e=q_5$ and to $1$.
+\end{proof}
+
+\begin{proof}[End of the proof of Theorem~\ref{thm:cycle}]
+Let $x$ be seated before the tail and let $x$ and $y$ block.
+
+\emph{(1) $x$ and $y$ after the start and before the tail.} If neither of them is $\ell$, the proof for the layers applies. So let $y=\ell$. Then $z=s_1$ is one of the next three agents on the axis, by (i), as it would be if the next layer were seated by the construction. By Remark~\ref{rem:use} the proof applies, except perhaps in case (7) under Rule II. There $\ell=r_3$ in the notation of Section~\ref{sec:path}, and $r_4$, the lowest agent of the tail, is anchored at $\ell$. But the lowest agent of the tail is not anchored at $\ell$: it is $r_1$, seated by Rule I, or $q_1$, which was also seated by Rule I.
+
+\emph{(2) $x$ after the start, $x\neq\ell$, and $y=s_1$.} The neighbours of $y$ are $\ell$ and $s_2$. If $x$ is a bottom or a middle, its new neighbours are $s_2$ and $\ell$, and $\ell$ is seated after the layer of $x$ or is $x-1$. By Lemma~\ref{lem:bottom} $x$ does not gain. Otherwise the left neighbour $p$ of $x$ is below $\ell$. Then $y$ gets $p$, and by (i) $p$ is worse than $\ell$ and $s_2$, so $y$ does not gain.
+
+\emph{(3) $x$ after the start, $x\ne\ell$, and $y=s_j$ with $1<j<R$.} Both neighbours of $y$ are in the tail. If $x$ is a bottom or a middle, use Lemma~\ref{lem:bottom}. If both neighbours of $x$ are at most $\ell$, then $y$ does not gain by (ii). Otherwise $x$ is alone and directly before the layer of $\ell$, or $x$ is the top of the layer of $\ell$ and this layer has size $3$. In the first case $x$ prefers its right neighbour, the top of the layer of $\ell$, to the neighbours of $y$. In the second case let $p$ be the left neighbour of $x$. If $x$ is anchored at $p$, it does not gain. If the layer was chosen by Rule III, then $t_3\le5$ and $x=r_3$ at $p$, so $x$ prefers to $p$ only the next two agents of the axis above $x$ among those seated later. These are the two lowest agents of the tail. Since $x$ gains, both neighbours of $y$ are better than $p$. This contradicts (vi).
+
+\emph{(4) $x=\ell$ and $y$ in the tail, $y\neq e$.} If $\ell$ was seated alone by Rule I, use (iv). If $\ell$ is alone by Rule 0, it is anchored and prefers its left neighbour to all agents of the tail. If $\ell$ is a bottom, use Lemma~\ref{lem:bottom}.
+
+\emph{(5) $x$ in the start and $y$ before the tail.} By Section~\ref{sec:start} only $x=2$ and \eqref{eq:two} remain, where $e<z$. An agent $z$ before the tail is below $e$. So $y=\ell$ and $z=s_1>e$, but in every tail $s_1<e$.
+
+\emph{(6) $x$ in the start and $y$ in the tail, $y\ne e$.} By (i) and (ii) $y$ prefers one of its neighbours to $\ell$, hence to all agents of the start. So $y$ gains only if it gets an agent that is not in the start. So $x=a_1$, and $y$ gets $e$, or $x$ is the last agent of the start and $y$ gets $T$. Let $x=a_1$. If $a_1$ is $1$ or $4$, it would lose its favourite $2$ or $5$. If $a_1=2$, use (v). Let $x$ be the last agent of the start. If it is $1$, it would lose its favourite $2$. If it is $3$, the start is $1,2,3$ and the first layer is $(5,4)$. As at least $9$ agents precede the tail, $\ell>5$. Then $3$ prefers its neighbour $T=5$ to both neighbours of $y$.
+
+\emph{(7) $y=e$.} If $x=a_1$, then $e$ exchanges $d$ for $u\le\ell$ and does not gain by (iii). If $x$ is another agent of the start, there are three cases. If the start is $2,1$ and $x=1$, then $x$ exchanges $T$ for $d>T$ and does not gain. If the start is $4,5,6,3,2,1$ and $x=1$, then $x$ loses its favourite $2$. Otherwise both neighbours of $x$ are at most $\ell$, and $e$ does not gain by (iii); for $x=3$ in the start $1,2,3$ note that $T=5<\ell$ as in (6). So let $x$ be after the start. It gets $d$ and $v$. Let $p$ be its left and $z$ its right neighbour.
+
+If $x$ is a middle, it loses its favourite. Let $x$ be a bottom. If $z$ is before the tail, then $x<x+1<z<d$, so $d$ is worse for $x$ than both old neighbours. Otherwise $x=\ell$ and $z=s_1$, and the same argument works if $s_1<d$. This fails only in the tail $r_3r_4r_2r_1r_5$. There at least $10$ agents precede the tail, so $\ell$ is not in the first layer, $v$ is at most the agent before the layer of $\ell$, and Lemma~\ref{lem:bottom} applies.
+
+Let $x$ be a top of a layer of size at least $2$ or alone, and suppose first that $x$ is in the first layer. Its neighbours are the last agent of the start and either $x-1$ or the top of the second layer. We claim that $e$ prefers $d$ to them. If $d<e$, this is clear. Otherwise the tail is $r_1r_2r_4r_3$ and at least $11$ agents precede it. The start and the first layer have at most $9$ agents, and if the first layer has size $1$, the first two layers and the start have at most $10$. So the neighbours in question are below $\ell$, and (iii) proves the claim. So $e$ does not gain. Suppose now that $x$ is in a later layer. Then $p$ is not in the start, so $x\colon p\pr v$. If $x$ is a top of a layer of size at least $2$, then $v$ is worse than both old neighbours. If $x$ is alone, it gains only if $x\colon d\pr p\pr v\pr z$. So $d<z$. An agent $z$ before the tail is below $d$. So $x=\ell$, $z=s_1>d$, and we are in the tail $r_3r_4r_2r_1r_5$. Then $\ell$, being alone but not by Rule I, is anchored at $p$, which contradicts $\ell\colon d\pr p$.
+
+By (iv) no two agents of the tail block. This completes the proof of Theorem~\ref{thm:cycle}, and with the computation for $3\le n\le14$ the proof of Theorem~\ref{thm:A}. The order is found with $O(n)$ comparisons for $n\ge15$ once the axis is known, and an axis is found in polynomial time \cite[Section~2.2]{Wi23}. By Section~\ref{sec:prelim} it is also stable under the comparisons of G\"ardenfors and Fishburn.
+\end{proof}
+
+\section{Monotone crossing}\label{sec:mono}
+
+\subsection{Trades end for single-peaked profiles}
+
+\begin{lemma}\label{lem:cross}
+Let $S$ be a finite linearly ordered set with two single-peaked rankings, of $x$ and of $y$, such that for all $r<p$ in $S$ the relation $x\colon p\pr r$ implies $y\colon p\pr r$. Let $X,Y\subseteq S$ be disjoint sets of the same size such that $Y$ beats $X$ for $x$ and $X$ beats $Y$ for $y$. Then for every $c\in S$ the set $Y$ has at least as many elements $\le c$ as $X$.
+\end{lemma}
+\begin{proof}
+Let $S=\{1,\dots,m\}$. For $M\subseteq S$ put $\delta(M)=|Y\cap M|-|X\cap M|$. This is additive, and $\delta(S)=0$. For $b,c\in S$ let $M_x(b)$ be the set of all elements that $x$ does not prefer to $b$, and $M_y(c)$ the set of all elements that $y$ does not prefer to $c$. The complement of $M_x(b)$ consists of the best elements for $x$, so $\delta(M_x(b))\le0$, and in the same way $\delta(M_y(c))\ge0$. Let $P$ and $Q$ be the best elements for $x$ and $y$. Then $P\le Q$: if $Q<P$, then $x\colon P\pr Q$ would give $y\colon P\pr Q$.
+
+Suppose that $\delta(\{1,\dots,c\})<0$ for some $c$, and take the least such $c$. Then $c<m$. We first find a $b>\max(c,Q)$ with $\delta(\{b,\dots,m\})>0$. If $c\ge Q$, let $b=c+1$. If $c<Q$, then by single-peakedness $M_y(c)$ is $\{1,\dots,c\}$ or $\{1,\dots,c\}\cup\{b,\dots,m\}$ with some $b>Q$. As $\delta(M_y(c))\ge0$, it is the second set, and $\delta(\{b,\dots,m\})>0$. Moreover $y\colon c\pr b$ in this case, and hence $x\colon c\pr b$.
+
+Since $b>Q\ge P$, we have $M_x(b)=\{b,\dots,m\}\cup\{1,\dots,a\}$ with $0\le a<P$, and $\delta(M_x(b))\le0$ gives $\delta(\{1,\dots,a\})<0$. But $a<c$: this is clear if $P\le c$, and if $c<P\le Q$, then $c\notin M_x(b)$ because $x\colon c\pr b$. This contradicts the choice of $c$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:B}\textup{(a)}]
+Let $x<y$ block and let \Mp{} hold. Let $X$ be the set of neighbours of $x$ that are not neighbours of $y$ and different from $y$, and define $Y$ in the same way for $y$. By (F0) and (F2), $|X|=|Y|>0$, $Y$ beats $X$ for $x$, and $X$ beats $Y$ for $y$. Apply Lemma~\ref{lem:cross} to the set $S$ of all agents other than $x$ and $y$. In increasing order the $i$-th element of $Y$ is at most the $i$-th element of $X$, for every $i$. As $X$ and $Y$ are disjoint and not empty, $\Sigma Y<\Sigma X$, where $\Sigma$ denotes the sum of the elements. Let $\Phi$ be the sum of $uv$ over the edges $\{u,v\}$ of the arrangement. Common neighbours and an edge between $x$ and $y$ contribute the same before and after the trade. So the trade changes $\Phi$ by
+\[
+(x\,\Sigma Y+y\,\Sigma X)-(x\,\Sigma X+y\,\Sigma Y)=(y-x)(\Sigma X-\Sigma Y)\ge1 .
+\]
+Since $0\le\Phi\le|E|n^2$, there are at most $|E|n^2$ trades. If \Mm{} holds, apply Lemma~\ref{lem:cross} with the roles of $x$ and $y$ exchanged. Then $\Sigma Y>\Sigma X$, and $\Phi$ falls by at least $1$.
+\end{proof}
+
+\begin{example}\label{ex:five}
+Let every agent $i$ have an ideal point $\tau_i$ on the real line, $\tau_1\le\dots\le\tau_n$, and let it rank the others by the distance of their places $s_1<\dots<s_n$ to $\tau_i$ (without ties). This profile is single-peaked and satisfies \Mp. For $\tau_i=s_i$ these are the $1$-Euclidean profiles.
+
+The profile $1\colon4\,3\,5\,2$;\ \ $2\colon4\,3\,5\,1$;\ \ $3\colon5\,4\,2\,1$;\ \ $4\colon3\,5\,2\,1$;\ \ $5\colon4\,3\,2\,1$ (from best to worst) is single-peaked and satisfies \Mp. No two agents are each other's favourites. So it is not iteratively mutually best, and hence not globally ranked.
+\end{example}
+
+\subsection{Fixed arrangements}
+
+Let $x<y$, and let $X$ and $Y$ be disjoint sets of agents other than $x$ and $y$, with $|X|=|Y|>0$. We say that $(x,y,X,Y)$ is a \emph{trading quadruple} if $Y$ beats $X$ for $x$ and $X$ beats $Y$ for $y$. As in the proof above, two blocking agents give a trading quadruple. We write $X\le Y$ if for every $i$ the $i$-th smallest element of $X$ is at most the $i$-th smallest element of $Y$. This relation is kept if common elements are added or removed.
+
+\begin{lemma}\label{lem:excl}
+Let \Mp{} hold and $x<y$. Then $(x,y,X,Y)$ is not a trading quadruple in each of the following cases.
+\begin{enumerate}
+\item[\textup{(i)}] $\max X<\min Y$.
+\item[\textup{(ii)}] $X\le Y$ and $|X|\le2$.
+\item[\textup{(iii)}] $X=\{a\}\cup A$ and $Y=\{b\}\cup B$, where $a<b$, $a$ is smaller than all elements of $A\cup B$, and all elements of $A$ are smaller than all elements of $B$.
+\end{enumerate}
+Under \Mm{} the same holds if the order of the alternatives is reversed, that is, if $\min X>\max Y$, if $Y\le X$ and $|X|\le2$, or in the mirror image of \textup{(iii)}.
+\end{lemma}
+\begin{proof}
+If we reverse the order of the alternatives and keep the order of the agents, \Mm{} becomes \Mp. So let \Mp{} hold and suppose that $(x,y,X,Y)$ is a trading quadruple. Let $q$ be the best and $p'$ the worst element of $X\cup Y$ for $x$, and let $p$ be the best and $q'$ the worst one for $y$. Then $q,q'\in Y$ and $p,p'\in X$. If $p<q$, then $x\colon q\pr p$ gives $y\colon q\pr p$, which is false. If $p'<q'$, then $x\colon q'\pr p'$ gives $y\colon q'\pr p'$, which is false. So
+\begin{equation}\label{eq:zero}
+q<p\qquad\text{and}\qquad q'<p' .
+\end{equation}
+(i) contradicts \eqref{eq:zero}.
+
+(ii) The case $|X|=1$ is contained in (i). Let $X=\{p_1<p_2\}$, $Y=\{q_1<q_2\}$ with $p_1<q_1$ and $p_2<q_2$. The only pair with an element of $Y$ below an element of $X$ can be $q_1<p_2$. So \eqref{eq:zero} gives $q=q'=q_1$ and $p=p'=p_2$. Since $p_2$ is best for $y$ and $p_2<q_2$, \Mp{} gives $x\colon p_2\pr q_2$. But $p_2$ is worst for $x$.
+
+(iii) An element of $Y$ below an element of $X$ must be $b$. So $q=q'=b$. Then $x\colon b\pr a$, and $a<b$ gives $y\colon b\pr a$. But $b$ is worst for $y$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:C}\textup{(a)}]
+Give the components of the graph consecutive blocks of numbers. If $x<y$ are in different components, we are in case (i) of Lemma~\ref{lem:excl}. Within a complete graph trades change nothing. So let $x<y$ be in one component, which is a path, a cycle or a tree. We number its agents $1,\dots,m$ and show that $x$ and $y$ do not give a trading quadruple. By (F0) we may assume that they have the same degree.
+
+Let $N(x)$ be the set of neighbours of $x$ and $N[x]=N(x)\cup\{x\}$. If $x$ and $y$ are not adjacent and $N(x)\le N(y)$, or if they are adjacent and $N[x]\le N[y]$, then $X\le Y$.
+
+\emph{Path, order $1,2,\dots,m$.} For the two end agents $N(1)=\{2\}\le\{m-1\}=N(m)$ if $m\ge3$; for $m\le2$ there is no trade. For inner agents $x<y$ we have $N(x)\le N(y)$ and $N[x]\le N[y]$. So (ii) applies.
+
+\emph{Cycle, cyclic order $1,3,5,\dots,6,4,2$.} For $m=3$ there is no trade. Let $m\ge4$. The sets $N[1],\dots,N[m]$ are
+\[
+\{1,2,3\},\ \{1,2,4\},\ \{1,3,5\},\ \{2,4,6\},\ \dots,\ \{m-4,m-2,m\},\ \{m-3,m-1,m\},\ \{m-2,m-1,m\},
+\]
+where $N[k]=\{k-2,k,k+2\}$ for $3\le k\le m-2$. They increase with respect to $\le$. The smaller neighbours of $1,\dots,m$ are $2,1,1,2,3,\dots,m-2$ and the larger ones are $3,4,5,\dots,m,m,m-1$. The first sequence falls only from agent $1$ to agents $2$ and $3$, the second one only from agents $m-2$ and $m-1$ to agent $m$, and these pairs are adjacent. So $N(x)\le N(y)$ if $x$ and $y$ are not adjacent, and (ii) applies in all cases.
+
+\emph{Tree, numbered by breadth-first search from a root.} Let $\pi(v)$ be the parent and $C(v)$ the set of children of $v$. Parents come before their children, $\pi$ is non-decreasing, and if $v<w$, then all agents of $C(v)$ are before all agents of $C(w)$. Let $v<w$. If $w\in C(v)$ or $\pi(w)=\pi(v)$ or $\pi(w)\in C(v)$, then $X\subseteq\{\pi(v)\}\cup C(v)$ and $Y=C(w)$, where $\pi(v)$ is omitted if $v$ is the root. This is case (i). Otherwise $v$ and $w$ have no common neighbour. If $v$ is the root, then $X=C(v)$, and $\pi(w)$ is later than all of $C(v)$, so (i) applies. If not, then $\pi(v)<\pi(w)$, and (iii) applies with $a=\pi(v)$, $b=\pi(w)$, $A=C(v)$, $B=C(w)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:C}\textup{(b)}]
+\emph{Bipartite graphs.} Paths, forests and cycles of even length are bipartite. Let $L$ be the numbering used for them in part (a), and let $P$ and $Q$ be the two sides. Number the agents of $P$ by $1,\dots,|P|$ in the order of $L$ and those of $Q$ by $n,n-1,\dots$ in the order of $L$. Let $x<y$ give a trading quadruple $(x,y,X,Y)$. If $x\in P$ and $y\in Q$, then $X\subseteq Q$ and $Y\subseteq P$, so $\min X>\max Y$, which is excluded by Lemma~\ref{lem:excl}. If $x,y\in P$, then $X,Y\subseteq Q$. The order of the agents of $P$ agrees with $L$, that of the alternatives in $Q$ is the reverse of $L$. So for these agents and alternatives \Mm{} is the condition \Mp{} with respect to $L$, and the proof of part (a) excludes it. If $x,y\in Q$, then the order of the agents is reversed and that of the alternatives is not, and again \Mm{} becomes \Mp{} with respect to $L$.
+
+\emph{Complete bipartite graphs.} Number one side $1,\dots,a$ and the other one $a+1,\dots,n$. Agents of the same side have the same neighbours. For $x$ and $y$ of different sides $\min X>\max Y$.
+
+\emph{Odd cycles.} For $n=3$ there is nothing to prove. Let $n\ge5$ be odd. Join two agents if their sum is $n$ or $n+2$, and join $1$ to $n$. There are no loops as $n$ is odd. From $k$ one goes to $n-k$ and then to $k+2$, so the edges form the single cycle $1,n-1,3,n-3,\dots,n-2,2,n$. The pairs of neighbours of $1,2,\dots,n$, namely $\{n-1,n\}$, $\{n-k,n+2-k\}$ for $2\le k\le n-1$, $\{1,2\}$, are non-increasing with respect to $\le$. So for a pair that is not adjacent $Y\le X$. Let $x<y$ be adjacent. If $x+y=n$, then $Y=\{n+2-y\}$, and $X=\{n+2-x\}$ or, for $x=1$, $X=\{n\}$. If $x+y=n+2$, then $X=\{n-x\}$, and $Y=\{n-y\}$ or, for $y=n$, $Y=\{1\}$. For $(x,y)=(1,n)$ we have $X=\{n-1\}$, $Y=\{2\}$. In all cases $Y\le X$, and Lemma~\ref{lem:excl} applies.
+\end{proof}
+
+\subsection{Trades can cycle}
+
+\begin{proof}[Proof of Theorem~\ref{thm:B}\textup{(b)}]
+\emph{At most five agents.} For blocking agents $x<y$ the sets $X$, $Y$ in the proof of (a) satisfy $|X|\le(n-2)/2<2$. So $X=\{p\}$, $Y=\{q\}$ with $x\colon q\pr p$ and $y\colon p\pr q$. Under \Mp{} this gives $q<p$, and $\Phi$ rises by $(y-x)(p-q)\ge1$. Under \Mm{} it falls. So every sequence is finite.
+
+\emph{Six agents.} Consider the rankings, from best to worst,
+\begin{equation}\label{eq:six}
+\begin{array}{lll}
+1\colon\ 2\,3\,4\,6\,5 &\qquad 2\colon\ 3\,1\,4\,6\,5 &\qquad 3\colon\ 1\,6\,4\,5\,2\\
+4\colon\ 3\,1\,6\,5\,2 &\qquad 5\colon\ 6\,3\,1\,4\,2 &\qquad 6\colon\ 4\,5\,3\,2\,1 .
+\end{array}
+\end{equation}
+Insert every agent into its own list as follows: $123465$, $312465$, $316452$, $316452$, $631452$, $645321$. From each list to the next one, whenever two numbers change their order, the larger one moves up. So \Mp{} holds. Consider the trades of $2$ with $5$, of $3$ with $6$, and of $1$ with $4$, in situations in which the neighbours are as follows:
+\begin{center}
+\begin{tabular}{ll}
+$2$ has $1,6$ and $5$ has $3,4$: & $2\colon3\pr1$, $4\pr6$;\quad $5\colon6\pr3$, $1\pr4$;\\
+$3$ has $2,4$ and $6$ has $1,5$: & $3\colon1\pr4$, $5\pr2$;\quad $6\colon4\pr5$, $2\pr1$;\\
+$1$ has $3,5$ and $4$ has $2,6$: & $1\colon2\pr3$, $6\pr5$;\quad $4\colon3\pr6$, $5\pr2$.
+\end{tabular}
+\end{center}
+So all these trades are improving. On $C_6$ they can be made in the order shown in Figure~\ref{fig:hexagon}. On two triangles they lead from $\{1,2,6\},\{3,4,5\}$ to $\{1,5,6\},\{2,3,4\}$, to $\{1,3,5\},\{2,4,6\}$ and back to $\{3,4,5\},\{1,2,6\}$. In both cases every agent has at the end the same neighbours as at the beginning. So the same trades can be made again and again.
+
+\emph{More than six agents.} Let the agents $1,\dots,6$ rank all agents above $6$ after the first six, in decreasing order of their numbers, and let the agents above $6$ rank all others in decreasing order of their numbers. An agent above $6$ always prefers the larger number, and agents $x<y\le6$ rank a pair that contains an agent above $6$ in the same way. So \Mp{} holds. Place the agents $1,\dots,6$ on the component $C_6$ or on the two components $K_3$. The trades above involve only them.
+
+\emph{The cycle $C_{6k}$.} Replace every agent $i\le6$ by $k$ copies $(i,1),\dots,(i,k)$, and number all agents lexicographically. Each copy of $i$ ranks the six classes of copies in the order of the list of $i$ given above with $i$ inserted, and inside each class it ranks the copies by their second number, in the same order for all agents. It omits itself. As \Mp{} holds for the six full lists, it holds for this profile. Start with the cyclic order $(1,1)(2,1)\dots(6,1)(1,2)\dots(6,2)\dots(6,k)$. In all $k$ blocks make the trade of the copies of $3$ and $6$, then in all blocks that of $2$ and $5$, then in all blocks that of $1$ and $4$. At every trade the two agents have the same classes of neighbours as in the hexagon, and all four comparisons are between different classes, so the trades are improving. After the $3k$ trades the classes in every block are $4,5,6,1,2,3$. So the cyclic pattern of the classes is the one at the beginning, and the three rounds can be made again. In the second pass every agent trades with the same partner as in the first one, so after $6k$ trades the first arrangement is reached.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.92,every node/.style={font=\small}]
+\foreach \sh/\la/\lb/\lc/\ld/\le/\lf in {0/1/2/3/4/5/6,4.1/1/2/6/4/5/3,8.2/1/5/6/4/2/3,12.3/4/5/6/1/2/3}{
+\begin{scope}[xshift=\sh cm]
+\draw (90:1)--(30:1)--(-30:1)--(-90:1)--(-150:1)--(150:1)--cycle;
+\foreach \an/\l in {90/\la,30/\lb,-30/\lc,-90/\ld,-150/\le,150/\lf} \node[draw,circle,fill=white,inner sep=0pt,minimum size=14pt] at (\an:1) {$\l$};
+\end{scope}}
+\foreach \x/\t in {2.05/{3\leftrightarrow6},6.15/{2\leftrightarrow5},10.25/{1\leftrightarrow4}}
+{\draw[->] (\x-0.75,0)--(\x+0.75,0); \node[above] at (\x,0) {$\t$};}
+\end{tikzpicture}
+\caption{Three improving trades on the hexagon for the profile \eqref{eq:six}. In the last hexagon every agent has the same neighbours as in the first one.}\label{fig:hexagon}
+\end{figure}
+
+\section{Mutual favourites}\label{sec:mutual}
+
+Let the profile be mutual with $m$ couples, $n=2m$. The partner of $x$ is $x^*$. In an order an agent is \emph{joined} if its partner sits next to it, and a couple is \emph{split} if its members are not adjacent.
+
+\begin{lemma}\label{lem:flip}
+Consider an order on the path with all couples side by side. Two agents block if and only if they are the members $l,r$ of a couple, $l$ on the left, that has a left outer neighbour $w$ and a right outer neighbour $z$, and
+\begin{equation}\label{eq:flip}
+l\colon z\pr w\qquad\text{and}\qquad r\colon w\pr z .
+\end{equation}
+\end{lemma}
+\begin{proof}
+The end agents have their favourites as neighbours and do not gain. Let $x$ be an inner agent that gains by a trade with an inner agent $y$. By (F1) $x$ is still next to $x^*$ after the trade. So $y=x^*$, or $y$ is the other neighbour of $x^*$. In the second case the partner $y^*$ is on the side of $y$ away from $x^*$, and $y$ loses it. So $y=x^*$, and (F3) gives \eqref{eq:flip}.
+\end{proof}
+
+If \eqref{eq:flip} holds, we say that the couple \emph{flips} between $w$ and $z$ in the orientation $(l,r)$. For given $w$ and $z$ at most one of the two orientations flips, since each member would have to prefer $z$ to $w$ and $w$ to $z$.
+
+\subsection{Single-peaked profiles}
+
+Part (a) of the following theorem is Theorem~\ref{thm:D}(a).
+
+\begin{theorem}\label{thm:SPmut}
+Let a profile be single-peaked, in (b) only as far as stated there. In each of the following cases it has an RS-stable order on the path, which is found in polynomial time.
+\begin{enumerate}
+\item[\textup{(a)}] The profile is mutual. All couples can be seated side by side.
+\item[\textup{(b)}] There is an agent $z_0$ such that the profile restricted to the other agents is mutual. In this case the ranking of $z_0$ and its place in the other rankings may be arbitrary; only the restricted profile needs to be single-peaked.
+\item[\textup{(c)}] The agents are split into sets $N_1,\dots,N_h$ such that the profile restricted to each $N_i$ is mutual, where $N_h$ may also be a single agent, and every agent of $N_i$ prefers every agent of $N_1\cup\dots\cup N_i$ to every agent of $N_{i+1}\cup\dots\cup N_h$.
+\end{enumerate}
+\end{theorem}
+
+Let $N$ be a set of agents on which the profile is single-peaked and mutual, and let $s\notin N$ be an agent, or let there be no $s$. We choose the couples $C_1,C_2,\dots,C_K$ of $N$ in the following \emph{zigzag} sequence. For odd $k$ the couple $C_k$ is that of the least remaining agent, for even $k$ that of the greatest remaining agent. Call this agent $e_k$ and put $d_k=e_k^*$. So $e_k$ is less (for odd $k$) or greater (for even $k$) than $d_k$ and than all agents of $C_j$ for all $j>k$. Seat the couples in this sequence side by side, after $s$ if $s$ is given. Let $x_k$ be the right and $x_k^*$ the left member of $C_k$, and let $x_0=s$. The couple $C_k$ flips if and only if $x_k^*\colon x_{k+1}^*\pr x_{k-1}$ and $x_k\colon x_{k-1}\pr x_{k+1}^*$.
+
+\begin{lemma}\label{lem:zigzag}
+The orientations can be chosen such that no couple of the zigzag sequence flips, where only couples with outer neighbours on both sides are considered, and $s$ counts as an outer neighbour.
+\end{lemma}
+\begin{proof}
+The favourite of $d_k$ in $N$ is $e_k$, and the agents $e_k,d_{k+1},e_{k+1}$ and, for $k\ge2$, $e_{k-1}$ lie on the axis in this order or in the reverse one. So by single-peakedness
+\begin{equation}\label{eq:zigzag}\tag{S}
+d_k\colon d_{k+1}\pr e_{k+1},\qquad d_k\colon t\pr e_{k-1}\ \text{ for }t\in C_{k+1},\ k\ge2 .
+\end{equation}
+
+For $k<K$ let $F_k$ be the set of all pairs $(x,t)\in C_k\times C_{k+1}$ such that $x_1,\dots,x_k$ can be chosen with $x_k=x$ and without a flip of $C_1,\dots,C_k$ if $x_{k+1}^*=t$. We show by induction on $k$ that one of the following holds:
+(i) there is an $x\in C_k$ with $(x,t)\in F_k$ for both $t\in C_{k+1}$; (ii) $(e_k,e_{k+1})\in F_k$ and $(d_k,d_{k+1})\in F_k$.
+
+For $k=1$ without $s$ the set $F_1$ contains all four pairs. Let $k=1$ with $s$, and put $w=s$, or let $k\ge2$ and let (i) hold for $k-1$ with the agent $w$. In both cases $C_k$ can be seated after $w$ in both orientations. For each $t\in C_{k+1}$ at most one of them flips between $w$ and $t$, so there is an $x$ with $(x,t)\in F_k$. If neither (i) nor (ii) holds, it follows that $F_k=\{(e_k,d_{k+1}),(d_k,e_{k+1})\}$. As $(d_k,d_{k+1})\notin F_k$, we have $d_k\colon w\pr d_{k+1}$. As $(e_k,e_{k+1})\notin F_k$, we have $d_k\colon e_{k+1}\pr w$. So $d_k\colon e_{k+1}\pr d_{k+1}$, which contradicts \eqref{eq:zigzag}.
+
+Let $k\ge2$ and let (ii) hold for $k-1$. Then $(e_{k-1},e_k)\in F_{k-1}$, so $C_k$ can be seated after $e_{k-1}$ in the orientation $(e_k,d_k)$. It does not flip between $e_{k-1}$ and $t\in C_{k+1}$, because $d_k\colon t\pr e_{k-1}$ by \eqref{eq:zigzag}. So (i) holds with $x=d_k$.
+
+For $K\ge2$ take any $(x,t)\in F_{K-1}$. It gives orientations of $C_1,\dots,C_{K-1}$ without a flip, and $C_K$ is oriented with $t$ on the left. For $K=1$ there is nothing to prove.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:SPmut}]
+We seat a set $N$ as in Lemma~\ref{lem:zigzag} after a given agent $s$, or first. If $s$ is given, call $t\in N$ a \emph{lover} of $s$ if $t$ prefers $s$ to all of $N$. If there is a lover $t$, seat $t,t^*$ first, in this order, and then the zigzag sequence of the other couples of $N$ with $t^*$ in the role of $s$. If there is none, seat the zigzag sequence of $N$ with $s$ itself. The orientations are those of Lemma~\ref{lem:zigzag}.
+
+In (a) seat all agents in this way, without $s$. In (b) seat $z_0$ first and then the other agents with $s=z_0$. In (c) seat $N_1$ without $s$ and then $N_2,N_3,\dots$, each with $s$ equal to the last agent of the set before. If $N_h$ is a single agent, seat it at the end.
+
+In (a) and (c) the first agent is next to its favourite. In (b) the last agent $e$ is next to its favourite among all agents but $z_0$, and would get the neighbour of $z_0$. So the two end agents do not block. Let $x$ and $y$ be inner agents that block, $x$ before $y$. Let $x\in N_i$, with $i=1$ and $N_1=N$ in (a) and (b). The new neighbours of $x$ sit on seats to the right of $x$, or it is $y$ on the old seat of $x$. So they are in $N_i\cup\dots\cup N_h$, and all of them except $x^*$ are worse for $x$ than $x^*$. So $x$ keeps $x^*$. Hence $x$ is the left member of its couple, and $y=x^*$ or $y$ sits right after $x^*$. Let $w$ be the left neighbour of $x$. It is in $N_1\cup\dots\cup N_i$, or it is $z_0$.
+
+\emph{Case $y=x^*$.} Let $t$ be the right neighbour of $x^*$. By (F3) $x\colon t\pr w$. If $t\notin N_i$, then we are in (c), $t$ is in a later set, and $x\colon w\pr t$. Let $t\in N_i$. If $x$ is a lover of $w=s$ and seated first in $N_i$, then $x\colon s\pr t$. Otherwise the couple flips inside a zigzag sequence, where $w$ may be the agent in the role of $s$. This contradicts Lemma~\ref{lem:zigzag}.
+
+\emph{Case $y=t$, the right neighbour of $x^*$.} Let $t'$ be the right neighbour of $t$. By (F3) $x\colon t'\pr w$ and $t\colon w\pr t'$. As $t$ is an inner agent, it is in a couple, and $t'=t^*$. If $t$ is in a later set than $x$, so is $t'$, and $x\colon w\pr t'$. So $t\in N_i$. Now $t$ prefers $w$ to its favourite $t'$ in $N_i$, so $w\notin N_i$. So the couple of $x$ is the first one of $N_i$, $w=s$, and $t$ is a lover of $s$. By construction $x$ is a lover of $s$ too, so $x\colon w\pr t'$. This contradicts $x\colon t'\pr w$.
+
+The sets $F_k$ have at most four elements, so the orientations are found in polynomial time, and an axis is found in polynomial time \cite[Section~2.2]{Wi23}.
+\end{proof}
+
+\subsection{Couples side by side can fail}
+
+We reduce the question to a simpler one on $m$ objects. Let $Q$ be a profile on a set $M$ of $m$ agents. In an order $a_1\dots a_m$ of $M$ every inner agent points to the one of its two neighbours that it prefers in $Q$. The order is \emph{good} if no two adjacent inner agents point to each other. An inner agent that points right is then never followed by one that points left. So an order is good if and only if, going from left to right, first all inner agents point left and then all others point right.
+
+\begin{definition}\label{def:lift}
+Let signs $\varepsilon_C(D)=-\varepsilon_D(C)\in\{1,-1\}$ be given for all $C\neq D$ in $M$. The \emph{lift} of $Q$ with these signs is the following mutual profile on $2m$ agents. The couples are $\{C^+,C^-\}$, $C\in M$. If $C$ ranks the others as $D_1\pr D_2\pr\dots\pr D_{m-1}$, then $C^+$ ranks, after its partner,
+\[
+X_1\pr X_2\pr\dots\pr X_{m-1}\pr Y_{m-1}\pr\dots\pr Y_2\pr Y_1,
+\]
+where $\{X_i,Y_i\}=\{D_i^+,D_i^-\}$, and $X_i=D_i^-$ if $\varepsilon_C(D_i)=1$, $X_i=D_i^+$ if $\varepsilon_C(D_i)=-1$. The agent $C^-$ ranks, after its partner, all others in the reverse order.
+\end{definition}
+
+\begin{lemma}\label{lem:lift}
+Consider an order of the lift, and let $C$ be a couple whose two outer neighbours belong to couples $D$ and $E$ that are side by side as well. Let $\sigma_C=1$ if $C^+$ is the left member of $C$, and $\sigma_C=-1$ otherwise. If $C$ prefers $D$ to $E$ in $Q$, then $C$ flips if and only if $\sigma_C\sigma_D\ne\varepsilon_C(D)$. Consequently a lift of $Q$ has an RS-stable order with all couples side by side if and only if $Q$ has a good order.
+\end{lemma}
+\begin{proof}
+As $C^-$ reverses the ranking of $C^+$ on all other couples, $C$ does not flip if and only if $C^+$ prefers its own outer neighbour to that of $C^-$. Since $D$ is better than $E$, one member of $D$, called $X$, is for $C^+$ better than both members of $E$, and the other one, $Y$, is worse than both. So $C$ does not flip if and only if the member of $D$ next to $C$ is $X$ when $D$ is next to $C^+$, and $Y$ when $D$ is next to $C^-$. If the order is reversed, all signs $\sigma$ change, and neither their products nor the flips do. So let $D$ be on the left of $C$. The member of $D$ next to $C$ is $D^-$ if $\sigma_D=1$ and $D^+$ if $\sigma_D=-1$, and $D$ is next to $C^+$ if and only if $\sigma_C=1$. By the definition of $X$ the condition is $\sigma_D=\varepsilon_C(D)$ for $\sigma_C=1$, and $\sigma_D=-\varepsilon_C(D)$ for $\sigma_C=-1$. In both cases it is $\sigma_C\sigma_D=\varepsilon_C(D)$.
+
+By Lemma~\ref{lem:flip} an order with all couples side by side is stable if and only if no inner couple flips. So every inner couple $C$ imposes the condition $\sigma_C\sigma_D=\varepsilon_C(D)$ for the couple $D$ to which it points. If two adjacent inner couples point to each other, they impose opposite conditions, and one of them flips. If this never happens, there is at most one condition for any two adjacent couples, and the signs $\sigma$ can be chosen from left to right.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:D}\textup{(b)}]
+By Lemma~\ref{lem:lift} it suffices to find for every $k\ge5$ a profile $Q$ on $2k$ agents without a good order. The agents are $A_i,B_j$ with $i,j\in\Z_k$. The \emph{class} of the pair $A_iB_j$ is $j-i\in\Z_k$. Order the classes from worst to best as
+\[
+\rho=(0,1,3,2,4,5,\dots,k-1).
+\]
+Every $A_i$ ranks all $B$'s above all other $A$'s, and the $B$'s by the classes of the pairs. Every $B_j$ ranks all $A$'s above all other $B$'s, and the $A$'s by the classes of the pairs. The rankings inside the own side are arbitrary. Suppose that $Q$ has a good order. Call its edges between the two sides \emph{mixed} and the others \emph{pure}.
+
+\emph{(1) Zero sums.} If four consecutive edges of the order are mixed with classes $c_1,c_2,c_3,c_4$, then $c_1-c_2+c_3-c_4\ne0$ in $\Z_k$. Indeed, four such edges lead from $A_i$ to $A_{i+c_1-c_2+c_3-c_4}$ and from $B_j$ to $B_{j-c_1+c_2-c_3+c_4}$, and the order has no repeated agent. So the edges do not have the classes $0,1,3,2$ or $3,2,4,5$ in this order or in the reverse one, since $0-1+3-2=0$ and $3-2+4-5=0$.
+
+\emph{(2) At most one pure edge.} Every inner agent with a pure and a mixed edge points to the mixed one. Suppose that a mixed edge lies between two pure ones. Then there is a maximal run of mixed edges between two pure edges. Its first agent points right and its last one points left, and both are inner. This is impossible in a good order. So the pure edges are consecutive, and all their agents are on one side, say they are $A$'s. Let there be $j\ge1$ pure edges. The $j+1$ agents are continued on each side by an alternating sequence that starts with a $B$ or is empty. It has as many $B$'s as $A$'s or one $B$ more. Both sides have $k$ agents, so $j+1\le2$. So $j=1$, and both continuations have one $B$ more than $A$'s. In particular they have an odd number of agents, hence of mixed edges.
+
+\emph{(3) Outward the classes improve.} If there is a pure edge, let $e_0$ be this edge. Its two agents are inner and point to their mixed edges. Otherwise let $e_0$ be the edge between the last agent that points left and the first one that points right, or the first or last edge of the order if one kind of agents is missing. In both cases all inner agents left of $e_0$ point left and all those right of $e_0$ point right. So on each side of $e_0$ the classes of the mixed edges get strictly better as one moves away from $e_0$. If $e_0$ is mixed, this includes $e_0$.
+
+\emph{(4) No pure edge.} There are $2k-1$ mixed edges. On each side of $e_0$ there are at most as many edges as there are classes better than that of $e_0$, hence at most $k-1$. So on both sides there are exactly $k-1$ edges, $e_0$ has class $0$, and going outward from $e_0$ all classes occur in the order $\rho$. The first four edges have the classes $0,1,3,2$, which contradicts (1).
+
+\emph{(5) One pure edge.} There are $2k-2$ mixed edges, an odd number on each side and at most $k$ on each side. If $k$ is odd, these numbers are $k$ and $k-2$. On one side all classes occur in the order $\rho$, which contradicts (1). Let $k=2h$, $h\ge3$. Then there are $k-1$ mixed edges on each side, and exactly one class is missing on each side. If the missing class is not among $0,1,2,3$, then $0,1,3,2$ occur consecutively. If it is $0$ or $1$, then $3,2,4,5$ occur consecutively. So it is $2$ or $3$. Let the side begin at the agent $A_a$ of the pure edge. If it misses the class $2$, the classes are $0,1,3,4,5,\dots$, and the indices of its agents are
+\begin{equation}\label{eq:miss2}
+A\colon a,a-1,\dots,a-h+1,\qquad B\colon a,\ a+2,a+3,\dots,a+h .
+\end{equation}
+If it misses the class $3$, the classes are $0,1,2,4,5,\dots$, and the indices are
+\begin{equation}\label{eq:miss3}
+A\colon a,a-1,\ a-3,a-4,\dots,a-h,\qquad B\colon a,a+1,\dots,a+h-1 .
+\end{equation}
+Let the other side begin at $A_{a'}$. The two sides together contain every agent exactly once. The indices are in $\Z_{2h}$, and the complement of an interval of $h$ indices is an interval of $h$ indices.
+
+Suppose that one side misses the class $2$. Its $A$-indices form an interval, so those of the other side do as well. In \eqref{eq:miss3} they do not: $a-1$ and $a-3$ are among them, $a-2$ is not, and it is not the only missing index. So both sides miss $2$, and $a'=a+h$. But then $B_{a+h}$ is on both sides, a contradiction. So both sides miss $3$. Now the $B$-indices form intervals, and again $a'=a+h$. But then $A_a=A_{a'-h}$ is on both sides, a contradiction.
+\end{proof}
+
+\subsection{Few blocking pairs}
+
+We prove Theorem~\ref{thm:D}(c). A \emph{run} is a sequence of oriented couples, seated side by side, in which no inner couple flips. Whether a couple flips depends only on its orientation and its two outer neighbours. So runs can be built inside any set of couples.
+
+Let $S$ be a set of $m$ couples. An \emph{arc} is an ordered pair $(w,l)$ of agents of different couples of $S$. We think of $w$ as seated directly before $l$, and $r=l^*$ is seated after $l$. Fix $q\ge1$. Every arc is \emph{$0$-good}. For $j\ge1$ an arc $(w,l)$ is \emph{$j$-good} if at least $q$ agents $z$ outside the couples of $w$ and $l$ satisfy: the couple $(l,r)$ does not flip between $w$ and $z$, and $(r,z)$ is $(j-1)$-good.
+
+\begin{lemma}\label{lem:runs}
+At most $2m(q+1)j$ arcs are not $j$-good.
+\end{lemma}
+\begin{proof}
+Let $b_j$ be the number of arcs that are not $j$-good; $b_0=0$. Fix $l$ and $r=l^*$. Let $B$ be the set of all $z$ for which $(r,z)$ is an arc and not $(j-1)$-good, and let $G$ be the set of all other agents outside $\{l,r\}$. Let $T$ be the set of all $w\in G$ such that $(w,l)$ is not $j$-good. If $T\neq\emptyset$, let $w$ be the member of $T$ that $l$ likes best. For every other $z\in T$ outside the couple of $w$ we have $l\colon w\pr z$, so $(l,r)$ does not flip between $w$ and $z$, and $(r,z)$ is $(j-1)$-good as $z\in G$. As $(w,l)$ is not $j$-good, there are at most $q-1$ such $z$. So $|T|\le q+1$, and at most $|B|+q+1$ arcs $(\cdot,l)$ are not $j$-good. Summation over the $2m$ agents $l$ gives $b_j\le b_{j-1}+2m(q+1)$.
+\end{proof}
+
+\begin{corollary}\label{cor:run}
+Every set $S$ of $m\ge1$ couples contains a run of at least $\sqrt m$ couples.
+\end{corollary}
+\begin{proof}
+For $m=1$ this is clear. Let $m\ge2$, let $j\ge0$ be the largest integer with $j^2<m-1$, and let $q=\max(1,2j-1)$. There are $2m(2m-2)$ arcs. If $j\ge1$, then $2m(q+1)j=4mj^2<4m(m-1)$, so by Lemma~\ref{lem:runs} there is a $j$-good arc $(w,l)$. For $j=0$ every arc is $0$-good. Start with the couples of $w$ and $l$. In step $i=1,\dots,j$ we stand at a $(j-i+1)$-good arc and have used $i+1$ couples. At least $q$ agents $z$ outside the last two couples continue the run with a $(j-i)$-good arc. The other $i-1$ used couples exclude at most $2(j-1)<q$ of them. So a further couple can be added. We get a run of $j+2$ couples. Since $(j+1)^2\ge m-1$, we have $j+2\ge\sqrt{m-1}+1\ge\sqrt m$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:D}\textup{(c)}]
+Take a run of at least $\sqrt{m'}$ couples from the $m'$ couples that are left, until no couple is left. The number of runs is at most $2\sqrt m$: by induction it is at most $1+2\sqrt{m-\sqrt m}\le1+2(\sqrt m-\tfrac12)=2\sqrt m$. Seat the runs one after the other. Only the last couple of a run and the first couple of the next one can flip. These are at most $2(2\sqrt m-1)$ couples. By Lemma~\ref{lem:flip} there are no other blocking pairs.
+\end{proof}
+
+\subsection{Monotone paths in edge-ordered complete graphs}
+
+An \emph{edge ordering} of $K_m$ is a linear order of its edges. A path is \emph{monotone} if its edges, in the order along the path, are increasing or decreasing. An edge ordering defines a profile $Q$ on the $m$ vertices: $C$ prefers $D$ to $E$ if the edge $CD$ is higher than $CE$. By a \emph{lift of the edge ordering} we mean a lift of $Q$. It is a mutual profile on $2m$ agents.
+
+\begin{proposition}\label{prop:mono}
+Let $m\ge2$, and suppose that for every edge ordering of $K_m$ some lift has an order on the path with at most $s$ split couples and at most $f$ blocking pairs. Then every edge ordering of $K_m$ has a monotone path with at least
+\[
+\frac{m-s}{2(2s+1+f)}+1
+\]
+vertices.
+\end{proposition}
+\begin{proof}
+Take such an order for a lift of the given edge ordering. The at most $2s$ members of split couples cut the joined couples into at most $2s+1$ blocks of consecutive couples. In each block let every couple except the first and the last one point to the neighbouring couple that it prefers in $Q$. If two adjacent couples $C$ and $D$ of a block point to each other, Lemma~\ref{lem:lift} gives opposite conditions on $\sigma_C\sigma_D$. So one of the two couples flips, and its members form a blocking pair, by (F3). A couple points in one direction only, so there are at most $f$ such pairs of adjacent couples. Cut the blocks between them. We get at most $2s+1+f$ blocks, and one of them has $k\ge(m-s)/(2s+1+f)$ couples $a_1,\dots,a_k$. In this block no two inner couples point to each other. So there is an $i$ with $2\le i\le k$ such that $a_2,\dots,a_{i-1}$ point left and $a_i,\dots,a_{k-1}$ point right; here we may assume $k\ge2$, since an edge is a monotone path with two vertices. If $a_c$ points right, the edge $a_ca_{c+1}$ is higher than $a_{c-1}a_c$. So $a_{i-1},a_i,\dots,a_k$ and, in the same way, $a_i,a_{i-1},\dots,a_1$ are monotone paths. They have $k-i+2$ and $i$ vertices, together $k+2$. One of them has at least $k/2+1$ vertices.
+\end{proof}
+
+So if a constant number of split couples and blocking pairs is enough for every mutual profile, every edge ordering of $K_m$ has a monotone path of length at least $cm$ with a constant $c>0$. Chv\'atal and Koml\'os asked in 1971 for the length of a monotone path that is guaranteed in every edge ordering of $K_m$ \cite{CK71}. According to Buci\'c et al.\ \cite{BKPSTW} the prevailing conjecture is that this length is linear in $m$. The best lower bound that we know is $m^{1-o(1)}$ \cite[Theorem~1.1]{BKPSTW}.
+
+\section{Arbitrary profiles on the path}\label{sec:all}
+
+\subsection{Few agents}
+
+\begin{theorem}\label{thm:small}
+\begin{enumerate}
+\item[\textup{(a)}] Every profile with $n\le8$ agents has an RS-stable order on the path.
+\item[\textup{(b)}] Every iteratively mutually best profile and every single-peaked profile with $n=9$ agents has one.
+\end{enumerate}
+\end{theorem}
+
+The proof is by computer (Section~\ref{sec:comp}). For $n\le3$ the statement is trivial by (F0). To our knowledge the result is new.
+
+\subsection{When the favourites suffice}
+
+Let $f$ be a map without fixed points from the set of agents to itself. A profile has the \emph{favourite map} $f$ if $f(x)$ is the favourite of $x$ for every agent $x$. The \emph{favourite graph} has the arcs $x\to f(x)$.
+
+\begin{theorem}\label{thm:univ}
+Let $n\ge4$. There is one order on the path that is RS-stable for every profile with the favourite map $f$ if and only if the agents can be split into two disjoint directed paths $p_1\to\dots\to p_r$ and $q_1\to\dots\to q_s$ of the favourite graph, $r,s\ge1$, and at most one further agent $c$, such that in the order
+\[
+p_r,\dots,p_1,\ (c),\ q_1,\dots,q_s
+\]
+one of the two end agents has its neighbour as favourite.
+\end{theorem}
+\begin{proof}
+Let an order $a_1\dots a_n$ be given. Mark an inner agent $a_i$ by L if $f(a_i)=a_{i-1}$, by R if $f(a_i)=a_{i+1}$, and by $0$ otherwise. We show that the order is stable for every profile with favourite map $f$ if and only if (1) $f(a_1)=a_2$ or $f(a_n)=a_{n-1}$, and (2) the marks of $a_2,\dots,a_{n-1}$ read L$\,\dots\,$L R$\,\dots\,$R or L$\,\dots\,$L 0 R$\,\dots\,$R, where each block may be empty. Such orders are exactly those described in the theorem: the end agents $a_1,a_n$ belong to the paths, and $p_1$ or $q_1$ may be an end agent.
+
+Whether two agents block depends only on their own rankings, and these can be chosen independently. For an agent $x$ let $O$ and $N$ be the sets of its exchanged old and new neighbours. If $f(x)\in O$, then $x$ does not gain. If $f(x)\notin O$, then for some ranking with favourite $f(x)$ all of $N$ is better than all of $O$, and $x$ gains. So two agents block for some profile with favourite map $f$ if and only if neither of them has its favourite in its set $O$.
+
+For the two end agents $O=\{a_2\}$ and $O=\{a_{n-1}\}$, and these are different since $n\ge4$. So they block for no profile if and only if (1) holds. For two inner agents at distance at least $3$ the sets $O$ are the full neighbourhoods. So they can block if and only if both are marked $0$. Let $x$ and $y$ be inner agents at distance $1$ or $2$, $x$ on the left. Then $O$ is $\{$left neighbour of $x\}$ and $\{$right neighbour of $y\}$, respectively. So they can block if and only if $x$ is not marked L and $y$ is not marked R. So no pair blocks for any profile if and only if (1) holds, there are no two marks $0$, and at distance $1$ and $2$ the marks RL, R0, 0L do not occur in this order. If the marks are as in (2), this is the case. Conversely, if an R stands left of an L or of a $0$, or a $0$ stands left of an L, then between them there are two adjacent marks RL, R0 or 0L. If this does not happen and there is at most one $0$, the marks are as in (2).
+\end{proof}
+
+So a profile whose favourite graph has this form has a stable order that can be found from the favourites alone. To our knowledge this characterization is new.
+
+\subsection{Random profiles}
+
+We prove Theorem~\ref{thm:E}. Let every agent $z$ have independent uniform numbers $U_z(x)\in[0,1]$ for all $x\ne z$, and let it prefer smaller numbers. Let $n$ be large and put
+\[
+r_0=\lceil n^{1/24}\rceil,\qquad K=\lfloor n^{11/24}\rfloor,\qquad q=n^{-1/8}.
+\]
+Implied constants are absolute.
+
+\paragraph{The run.} We build an order $b_1,b_2,\dots$ with a \emph{pool} of agents that are not yet treated. Agent $b_1$ is fixed, and the pool contains all other agents. In step $k$ the agents $b_1,\dots,b_k$ are placed, and $R_k$ is the pool, $|R_k|=r_k$. Let $y$ be the best agent of $R_k$ for $b_k$. It is \emph{tested}: it is \emph{refused} if $b_{k-1}$ or $b_{k-2}$ (as far as they exist) is better for $y$ than the second best agent of $R_k\setminus\{y\}$. If $y$ is not refused, it becomes $b_{k+1}$ and leaves the pool. If it is refused, it is \emph{set aside} for good and leaves the pool, and the best agent $y'$ of $R_k\setminus\{y\}$ for $b_k$ is tested in the same way with $R_k\setminus\{y\}$ in place of $R_k$. If $y'$ is not refused, $b_{k+1}=y'$. If it is refused, the run \emph{fails}. The run stops when the pool has at most $r_0$ agents. Let $b_m$ be the last placed agent, $D$ the set of agents set aside, and $L$ the union of $D$ and the final pool.
+
+Let $H$ be the \emph{history}, that is, the sequence of all tested agents with the results of the tests. For a fixed history the event that the run has this history is an intersection of events $\mathcal E_z$, one for each agent $z$, where $\mathcal E_z$ depends only on the ranking of $z$. So given $H$ the rankings are still independent. The event $\mathcal E_z$ is the following.
+\begin{itemize}
+\item If $z$ is in the final pool, there is no condition.
+\item If $z\in D$ was tested in step $j$, the condition is the refusal, which concerns $b_{j-1},b_{j-2}$ and the pool at that moment.
+\item If $z=b_1$, the condition is that its best agent, or its best two agents if the first one was refused, in $R_1$ are the given ones.
+\item If $z=b_k$, $k\ge2$, was tested in step $k-1$, the condition is that it was not refused, which concerns $b_{k-2},b_{k-3}$ and the pool $R_k$, and, if $k<m$, the condition that its best agent, or its best two agents if the first one was refused, in $R_k$ are the given ones.
+\end{itemize}
+
+\paragraph{Properties of the run.} An agent is tested before anything is known about its ranking, and each test removes one agent from the pool. If the pool, including the tested agent $y$, has $r$ agents, then a given agent outside the pool is among the best two of $r$ agents for $y$ with probability $2/r$. So $y$ is refused with probability at most $4/r$, whatever happened before.
+\begin{enumerate}
+\item[(A1)] The run fails with probability at most $\sum_{r\ge r_0}O(1/r^2)=O(1/r_0)$. If it does not fail, $b_{k+1}$ is for every $k<m$ the best or second best agent of $R_k$ for $b_k$.
+\item[(A2)] $|D|\le r_0$ except with probability at most $n^42^{-r_0}$, since the expectation of $2^{|D|}$ is at most $\prod_{r=2}^n(1+4/r)\le n^4$. So $|L|\le2r_0$.
+\item[(A3)] In the steps $k\le K+5$ no agent is refused, except with probability $O(K/n)$.
+\item[(A4)] For all $k\le K+5$ the agent $b_{k+1}$ is the favourite of $b_k$ among all agents, except with probability $O(K^2/n)=O(n^{-1/12})$ and the probability in (A3). Indeed, under (A3) $b_{k+1}$ is the best agent of $R_k$. For an agent $b_k$ about whose ranking nothing is known the probability that one of the $k-1$ earlier agents is better for it than all of $R_k$ is at most $(k-1)/r_k$, and conditioning on the event that $b_k$ is not refused, which has probability at least $1/2$, at most doubles this.
+\end{enumerate}
+From now on let $H$ be a history without failure, with $|L|\le2r_0$ and as in (A3). The event in (A4) is kept as one of the events to be avoided. By the list of the events $\mathcal E_z$:
+\begin{enumerate}
+\item[(E)] If $z\in L$, or $z=b_k$ with $k\ge K+6$, then given $H$ the numbers $U_z(b_1),\dots,U_z(b_{K+1})$ are independent, uniform, and independent of all other numbers.
+\end{enumerate}
+
+\paragraph{The run is stable.} We show that the order $b_1\dots b_m$ is stable if (A4) holds. For $k<m$ the agent $b_{k+1}$ is better for $b_k$ than all agents placed later. So $b_k$ does not gain by a trade with $b_j$, $j\ge k+3$. Let $x$ and $y=b_k$ be inner agents at distance $1$ or $2$, $x$ on the left, and let $w$ be the left neighbour of $x$. Then $w=b_{k-2}$ or $w=b_{k-3}$. As $b_k$ was not refused, $w$ is not better for it than the second best agent of $R_k$. By (A1) the right neighbour $b_{k+1}$ of $y$ is at least as good as this agent. So $y\colon b_{k+1}\pr w$, and $x$ and $y$ do not block. The end agent $b_1$ is next to its favourite.
+
+\paragraph{Insertion.} The agents of $L$ are inserted near the beginning. Let $I=\{10,20,\dots,10\lfloor K/10\rfloor\}$, and divide $I$ into $|L|$ consecutive blocks $I_l$, $l\in L$, of the same size $\lfloor|I|/|L|\rfloor\ge n^{10/24}/21-1$; a rest is left out. To put $l$ into the slot $i$ means to seat it between $b_i$ and $b_{i+1}$. The slot $i\in I_l$ is \emph{open} for $l$ if
+\[
+U_l(b_i)\le q,\qquad U_l(b_{i+1})\le q,\qquad U_{b_i}(l)\le q .
+\]
+Put every $l\in L$ into its first open slot $i(l)$ in $I_l$.
+
+Let $i\in I$. We need the law of the numbers of $b_i$ given $H$. By (A3) $\mathcal E_{b_i}$ says that $b_{i+1}$ is the best agent of $R_i$ and that $b_{i-2}$ and $b_{i-3}$ are not better than the second best one. Let $\theta_i=U_{b_i}(b_{i+1})$. Without the second condition $\theta_i$ is the minimum of $r_i\ge n/2$ independent uniform numbers. Given $\theta_i$, the numbers of the other agents of $R_i$ are independent and uniform on $[\theta_i,1]$, and those of $b_1,\dots,b_{i-1}$ are independent and uniform on $[0,1]$. The second condition fails with probability $O(\theta_i+1/n)$. So except with probability $O(1/n)$ all $\theta_i$, $i\in I$, are at most $30(\log n)/n$. For such values the second condition has probability at least $1/2$, and we get for every set $A$ of at most two agents of $\{b_1,\dots,b_{i-1}\}\cup R_i\setminus\{b_{i+1}\}$, and for $l\in L$,
+\begin{align}
+\Prob\bigl(U_{b_i}(a)\le q\text{ for all }a\in A\mid H,\theta_i\bigr)&\le2q^{|A|},\label{eq:L1}\\
+\Prob\bigl(U_{b_i}(l)\le q\mid H,\theta_i\bigr)&\ge q-O((\log n)/n)\ge q/2 .\label{eq:L2}
+\end{align}
+Here $l\in R_i$, because by (A3) it left the pool only after step $K+5$, if at all.
+
+By (E) and \eqref{eq:L2} the slot $i\in I_l$ is open for $l$ with probability at least $q^3/2=n^{-9/24}/2$, independently for the slots of $I_l$. So some $l\in L$ has no open slot with probability at most $|L|\exp(-cn^{1/24})$ with a constant $c>0$, and this is $O(n^{-1/24})$.
+
+The slot $i(l)$ is determined by the numbers $U_l(b_i),U_l(b_{i+1}),U_{b_i}(l)$ with $i\in I_l$. We call these the \emph{used} numbers. Given $H$, all $\theta_i$ and $i(l)=i$, the only condition on the ranking of $b_i$ in addition to those above is $U_{b_i}(l)\le q$. So by \eqref{eq:L1} and \eqref{eq:L2}
+\begin{equation}\label{eq:L3}
+\Prob\bigl(U_{b_i}(a)\le q\mid H,(\theta_{i'})_{i'\in I},i(l)=i\bigr)\le\frac{2q^2}{q/2}=4q
+\end{equation}
+for every $a\ne l,b_{i+1}$ in $\{b_1,\dots,b_{i-1}\}\cup R_i$.
+
+\paragraph{Bad events.} In the new order call the agents $l\in L$ and $b_{i(l)}$ \emph{special} and all others \emph{normal}. A normal agent $b_k$ with $k<m$ still has $b_{k+1}$ as its right neighbour. If (A4) holds, a normal $b_k$ with $k\le K+5$ is next to its favourite, so it does not gain at distance at least $3$; in particular $b_1$ does not gain by a trade with $b_m$. Two normal agents $b_k,b_{k'}$ with $k,k'\ge K+6$ have the same neighbours and the same distance as in the run, so they do not block. Hence a blocking pair, if (A4) holds, is of one of the types (B1) to (B3). We bound the probability of each type given $H$, all $\theta_i$ and the slots $i(l)$, and then sum up.
+
+\emph{Special agents.} Let $s=l\in L$ or $s=b_i$ with $i=i(l)$. The number of the right neighbour of $s$, which is $b_{i+1}$ or $l$, is at most $q$ for $s$. So if $s$ gains by a trade with an agent at distance at least $3$, or with an agent on its left, then $U_s(a)\le q$ for an exchanged new neighbour $a$ of $s$. For a given $a$ this has probability at most $4q$, with one exception. For $s=b_i$ this is \eqref{eq:L3}, which covers all agents except $l$, $b_i$ and $b_{i+1}$ by (A3). Let $s=l$. In all trades below $U_l(a)$ is not used. If $l$ is in the final pool, the probability is $q$. If $l\in D$ was refused in step $j$, where $j\ge K+6$ by (A3), and $a\notin\{b_{j-1},b_{j-2}\}$, it is at most $q$: the number $U_l(a)$ is not concerned by $\mathcal E_l$ if $a$ was not in the pool at that moment, and otherwise the refusal is the more likely the larger $U_l(a)$ is. The exception is $a\in\{b_{j-1},b_{j-2}\}$.
+
+\emph{(B1) A special agent $s$ and a normal inner agent $b_k$, $k\ge K+6$.} The new neighbours of $s$ are $b_{k-1}$ and $b_{k+1}$. If $b_k$ gains, a neighbour of $s$ is better for $b_k$ than $b_{k+1}$ and hence than the second best agent of $R_k$. For a neighbour $b_c$, $c\le K+1$, this has probability $O(1/r_k)$, by (E) and as the condition that $b_k$ is not refused has probability at least $1/2$. The remaining case is $s=b_i$ with the neighbour $l$. If $l$ was in the pool after step $k$, then $b_k\colon b_{k+1}\pr l$. If $l$ was set aside before step $k$, then $\mathcal E_{b_k}$ does not concern $U_{b_k}(l)$, and the probability is again $O(1/r_k)$. The gains of $s$ and of $b_k$ concern different rankings and are independent. So the pair blocks with probability $O(q/r_k)$, except in two cases with $l\in D$, refused in step $j$: for $s=b_i$ and $k=j$ we only have the bound $8q$, and for $s=l$ and $j-3\le k\le j$ only the bound $O(1/r_j)$. The sum over all $k$ and $s$ is
+\[
+O(|L|q\log n)+O(|L|q)+\sum_{l\in D}O(1/r_{j(l)}),
+\]
+where $j(l)$ is the step in which $l$ was refused. The expectation of the last sum over $H$ is at most $\sum_{r\ge r_0}O(1/r)\cdot O(1/r)=O(1/r_0)$.
+
+\emph{(B2) Two special agents of different slots $i$ and $i'$.} Their distance is at least $3$. A new neighbour of $b_i$ or of the agent $l$ in the slot $i$ is one of $b_{i'-1},b_{i'},b_{i'+1}$ or the agent in the slot $i'$. Its number for $l$ is not used, as $i'\notin I_l$ and $i'-1$ is not of the form $i''$ or $i''+1$ with $i''\in I$. So each pair blocks with probability at most $8q$, and the sum over all pairs is $O(|L|^2q)$.
+
+\emph{(B3) Pairs at distance $1$ or $2$ with changed surroundings.} Let $x$ and $y$ be inner agents at distance $1$ or $2$ in the new order, $x$ on the left, let $w$ be the left neighbour of $x$ and $z$ the right neighbour of $y$. If no agent $l\in L$ is among the agents from $w$ to $z$, the situation is as in the run. Otherwise a block requires $y\colon w\pr z$. If $y$ is special, then $w$ is one of $b_{i-1},b_{i-2},b_{i-3}$, whose number is not used, and the probability is at most $4q$ for each choice of $x$. In all other cases $y$ is one of $b_{i+1},b_{i+2},b_{i+3}$ and $z$ is its favourite, if (A4) holds. The sum over $l$ is $O(|L|q)$.
+
+Every other pair contains a normal $b_k$ with $k\le K+5$. At distance at least $3$ it does not block, and at distance at most $2$ it is covered by (B3) or by the run. So all pairs are treated. Since $|L|=O(n^{1/24})$ and $q=n^{-3/24}$, we have $|L|q\log n=O(n^{-2/24}\log n)$, $|L|^2q=O(n^{-1/24})$ and $1/r_0\le n^{-1/24}$. So except with probability $O(n^{-1/24})$ none of the bad events occurs, and the order, which contains all $n$ agents, is stable. This proves Theorem~\ref{thm:E}. \qed
+
+\section{Indifference and additive utilities}\label{sec:ties}
+
+Let the agents form the classes $U,V,W$ with the preferences \eqref{eq:classes}, and let every agent be indifferent inside each class. A set $N$ beats a set $O$ if every positive additive utility that is constant on ties and respects the strict preferences gives $N$ more. For $|N|=|O|$ this holds if and only if there is a bijection from $O$ to $N$ that sends every agent to an equally good or better one, and at least one agent to a strictly better one. As before an end agent and an inner agent do not block, and (F3) holds: two inner agents $x$ and $y$ at distance $1$ or $2$ block if and only if $x\colon z\pr w$ and $y\colon w\pr z$ with strict preferences.
+
+\begin{theorem}\label{thm:T}
+Let $|U|\ge3$ and $|V|\ge3$. Every order that contains three consecutive agents of $W$ has a blocking pair. So no order is stable if $|W|\ge2(|U|+|V|)+3$.
+\end{theorem}
+\begin{proof}
+The agents of $U\cup V$ leave at most $|U|+|V|+1$ gaps. If no three agents of $W$ are consecutive, then $|W|\le2(|U|+|V|+1)$. So the second claim follows from the first one.
+
+We write $u$, $v$, $w$, with or without index, for agents of $U,V,W$, and $x\{A,B\}$ for an inner agent $x$ with one neighbour in the class $A$ and one in the class $B$. Suppose that an order is stable and contains three consecutive agents of $W$, and let $t\in W$ be the middle one, $t\{W,W\}$. Two inner agents that are not adjacent exchange their whole neighbourhoods. For adjacent ones we use (F3).
+
+\emph{Step 1. An inner $v$ that has a $U$-neighbour is $v\{U,V\}$.} Suppose $v\{U,X\}$ with $X\in\{U,W\}$. As $t$ has only neighbours in $W$, the agents $v$ and $t$ are not adjacent. By a trade $v$ exchanges $\{U,X\}$ for $\{W,W\}$ and gains, and $t$ exchanges $\{W,W\}$ for $\{U,X\}$ and gains.
+
+\emph{Step 2. No inner $v$ has a $U$-neighbour.} Suppose there is one. By Step 1 it is $v_0\{U,V\}$.
+
+(a) \emph{No inner $u$ has a $W$-neighbour.} Suppose $u\{W,X\}$. If $u$ and $v_0$ are not adjacent, $v_0$ exchanges $\{U,V\}$ for $\{W,X\}$, where $W\pr V$ and $X$ is at least as good as $U$ for $V$. The agent $u$ exchanges $\{W,X\}$ for $\{U,V\}$, where $V$ is best for $U$ and $U\pr W$. Both gain. If they are adjacent, $u$ is the $U$-neighbour of $v_0$, the outer neighbours are in $V$ for $v_0$ and in $W$ for $u$, and they block since $u\colon V\pr W$, $v_0\colon W\pr V$.
+
+(b) \emph{An inner $w$ that has a $V$-neighbour also has a $U$-neighbour.} Suppose $w\{V,X\}$ with $X\in\{V,W\}$. As $v_0$ has no $W$-neighbour, $v_0$ and $w$ are not adjacent. The agent $v_0$ exchanges $\{U,V\}$ for $\{V,X\}$ and gains, since $X\pr U$, and $w$ exchanges $\{V,X\}$ for $\{U,V\}$ and gains, since $U\pr X$.
+
+(c) Consider the maximal run of agents of $W$ that contains $t$. Suppose it has a neighbour $z$ on one side. The agent of the run next to $z$ is inner and has a $W$-neighbour. By (b) $z\notin V$. So $z\in U$ has a $W$-neighbour, and by (a) $z$ is an end agent. So the order consists of the run and at most one agent of $U$ at each end. It contains no agent of $V$, a contradiction. This proves Step 2.
+
+\emph{Step 3. If $w\{U,V\}$ is an inner agent, then on the side of its $U$-neighbour $u$ there are at most two agents beyond $w$.} Let $u$ be inner with other neighbour $y$. If $y\in U\cup W$, then the adjacent agents $u$ and $w$ have the outer neighbours $y$ and an agent of $V$, and $u\colon V\pr y$, $w\colon y\pr V$ with the classes of these agents. So they block. Hence $y\in V$ has a $U$-neighbour, and by Step 2 it is an end agent.
+
+\emph{Step 4. No inner $u$ is $u\{W,X\}$ with $X\in\{U,W\}$.} Suppose $u_0\{W,X\}$ is one. We first show that every inner $w$ with a $V$-neighbour has a $U$-neighbour. Suppose $w\{V,Y\}$ with $Y\in\{V,W\}$. As $w$ has no $U$-neighbour, $u_0$ and $w$ are not adjacent. The agent $u_0$ exchanges $\{W,X\}$ for $\{V,Y\}$, where $V\pr X$ and $Y$ is at least as good as $W$ for $U$. The agent $w$ exchanges $\{V,Y\}$ for $\{W,X\}$, where $W\pr V$ and $X$ is at least as good as $Y$ for $W$. Both gain.
+
+Since $|V|\ge3$, there is an inner $v$. Consider the maximal run $\mathcal R$ of agents of $V$ that contains it. Suppose that $\mathcal R$ has a neighbour $z$ on one side, and let $v'$ be the agent of $\mathcal R$ next to $z$. If $z\in U$, then $v'$ is an end agent by Step 2, so $\mathcal R=\{v'\}$ contains no inner agent, a contradiction. So $z\in W$. It is an end agent or $z\{U,V\}$, and in the second case Step 3 says that there are at most two agents beyond $z$. So on each side of $\mathcal R$ there are at most three agents, and if there are three, one of them is in $U$. So the order does not contain three consecutive agents of $W$, a contradiction.
+
+\emph{Step 5.} By Step 4 an inner $u$ is $u\{U,U\}$ or it has a $V$-neighbour, and this $V$-neighbour is an end agent by Step 2. Consider a maximal run of at least two agents of $U$. If it has a neighbour $z$ on one side, the agent of the run next to $z$ is inner and has a $U$-neighbour. So $z\in V$ by Step 4, and $z$ is an end agent. So the order consists of the run and at most two more agents, a contradiction. So every run of agents of $U$ is a single agent, which is an end agent or next to an end agent in $V$. At each end of the order there is at most one such agent. So $|U|\le2$, a contradiction.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:F}]
+(a) For $|U|=|V|=3$ and $|W|\ge15$, that is $n\ge21$, use Theorem~\ref{thm:T}. For $6\le|W|\le14$ all orders were checked by computer (Section~\ref{sec:comp}).
+
+(b) Let $\delta$ be the smaller one of $g_1-g_2$ and $g_2-g_3$. Choose for every agent utilities that agree with its strict ranking and differ by less than $\eta=\min(\delta/5,g_3/2)$ from the values $g_1,g_2,g_3$ of the classes. They are positive. Let an order be given. By (a) there are two agents that both gain in the sense of (a). They have the same number of neighbours, one or two, and for each of them the sum of the class values rises by at least $\delta$. The sum of the utilities rises by more than $\delta-4\eta>0$. So both prefer to trade, and the order is not swap-stable for these utilities. As $\eta$ can be replaced by any smaller positive number, the utilities can be chosen arbitrarily close to the class values.
+\end{proof}
+
+The number $12$ cannot be lowered with profiles of this kind: for $n\le11$ every profile with three classes, in which the agents of each class share one strict ranking of the three classes and are indifferent inside each class, has a stable order (by computer, Section~\ref{sec:comp}).
+
+\section{The computations}\label{sec:comp}
+
+The following statements are proved by computer: Theorem~\ref{thm:A}(b) for $3\le n\le14$, Theorem~\ref{thm:small}, Theorem~\ref{thm:F}(a) for $12\le n\le20$, and the statement on three classes for $n\le11$ at the end of Section~\ref{sec:ties}. Everything else is proved by hand. All computations are exact.
+
+\paragraph{Cycles with at most $14$ agents.} For given $n$ take all cyclic orders that consist of layers of sizes $1,2,3$, where the first layer contains agent $1$. They are given by the compositions of $n$ into parts $1,2,3$, of which there are $4,7,13,24,44,\dots,3136$ for $n=3,4,5,6,7,\dots,14$. We show that for every narcissistic single-peaked profile one of them is stable. A satisfiability solver is given one Boolean variable for every comparison of a left and a right agent by an agent, the clauses that express narcissistic single-peakedness, and for each of the cyclic orders the condition that some pair of agents blocks. The formula is unsatisfiable for each $n$. A second program uses no solver. It branches on the comparisons that decide whether a pair in a given order blocks, and carries along what is known about the ranking of every agent. For the larger $n$ it first follows the construction of Section~\ref{sec:cycle}, where every branch corresponds to a set of profiles, and passes only the branches with a possible blocking pair on to a search over all layered orders. It finds a stable order in every branch.
+
+\paragraph{Paths with at most $9$ agents.} For $4\le n\le8$ we divide the profiles by the isomorphism type of the favourite map. There are $6,13,40,100,291$ types for $n=4,\dots,8$ and $797$ for $n=9$. For each type a formula has one Boolean variable for each comparison of two agents by a third one, clauses for transitivity and for the given favourites, and for each of the $n!/2$ orders the condition that some pair blocks. Agents that are nobody's favourite and have the same favourite $x$ are interchangeable, so we may prescribe the order in which $x$ ranks them. For $n\le8$ the formula is unsatisfiable for every type. A second program starts with few orders, takes a profile in which all of them are blocked, adds stable orders of this profile, and repeats this until no such profile is left. The two programs agree on all types. The second program splits types that take long into cases by the second favourites of some agents.
+
+For $n=9$ both programs show unsatisfiability for $772$ of the $797$ types; for one of these types the first program used only a part of the orders, which is enough for a proof. The $772$ types include all types in which the favourite map has no cycle longer than $2$. This suffices for iteratively mutually best profiles: on a longer cycle of the favourite map take an agent $x$ whose pair is earliest. A single agent that is left over is nobody's favourite, so $x$ is in a pair. The favourite of $x$ is its partner or lies in an earlier pair. So it is its partner $y$, and in the same way the favourite of $y$ is $x$, a contradiction.
+
+For single-peaked profiles with $n=9$ we fix the axis and use the second method. One of our programs ends with a list of $1420$ orders such that every single-peaked profile on this axis has a stable order in the list. Another program, with a different encoding of single-peakedness and a different search for stable orders, comes to the same result with its own list.
+
+\paragraph{Three classes.} For given class sizes and class rankings only the word of the classes along the path matters. For Theorem~\ref{thm:F}(a) with $6\le|W|\le14$ all words with three letters $U$ and three letters $V$ are enumerated, and each of them has a blocking pair. For $n\le11$ all sizes of the classes and all $6^3$ choices of the class rankings are treated, and a stable word is found in every case. For both statements two programs agree. One of them stops a partial word as soon as it contains a blocking pair, the other one tests complete words directly from the definition.
+
+\paragraph{Verification.} The supplementary programs establish the statements listed above, each by two programs that share no code. We do not provide certificates of unsatisfiability.
+
+\paragraph{Formalization.} The following statements are proved in Lean~4 with Mathlib: Theorem~\ref{thm:B}(a) for single-peaked profiles with \Mp{}, with the bound on the number of trades (\texttt{swap\_\allowbreak raises\_\allowbreak potential}, \texttt{improving\_\allowbreak trades\_\allowbreak bound}); Theorem~\ref{thm:B}(b) for $n=6$ (\texttt{swaps\_\allowbreak cycle\_\allowbreak hexagon}, \texttt{swaps\_\allowbreak cycle\_\allowbreak triangles}); Theorem~\ref{thm:C}(a) for the path and the cycle (\texttt{path\_\allowbreak order\_\allowbreak stable}, \texttt{cycle\_\allowbreak order\_\allowbreak stable}); Theorem~\ref{thm:univ} (\texttt{universal\_\allowbreak order\_\allowbreak iff}); and Theorem~\ref{thm:F}(a) for $|U|=|V|=3$ and every $|W|\ge6$, that is, for every $n\ge12$ (\texttt{three\_\allowbreak class\_\allowbreak no\_\allowbreak stable\_\allowbreak order}, \texttt{three\_\allowbreak class\_\allowbreak no\_\allowbreak stable\_\allowbreak utility}). The last proof differs from the one in Section~\ref{sec:ties}: a search with finitely many states goes through all words, its completeness is proved, and it is evaluated by the kernel of Lean. So this part of Theorem~\ref{thm:F} does not depend on other programs. The proofs use no axioms beyond the three standard ones of Lean, and no step is left as a hypothesis.
+
+\section{Open questions}\label{sec:open}
+
+The question of \cite{Wi23} for the path is open for all strict rankings with $n\ge9$. The following special cases seem natural.
+
+\begin{question}
+Does every mutual profile have an RS-stable order on the path?
+\end{question}
+
+By Theorem~\ref{thm:D}(b) one has to split couples in general.
+
+\begin{question}
+Does every single-peaked profile have an RS-stable order on the path? Does it have one if in every set of at least two agents some two agents are each other's favourites within the set?
+\end{question}
+
+\begin{question}
+Let a profile satisfy \Mp. Is every sequence of RS-improving trades on the path finite?
+\end{question}
+
+This is true for $n\le5$ by Theorem~\ref{thm:B}(b), and false on the cycle $C_6$.
+
+\begin{question}
+Does every profile with \Mp{} have an RS-stable arrangement on every graph?
+\end{question}
+
+\section*{Acknowledgements}
+Bal\'azs Pej\'o was supported by the J\'anos Bolyai Research Scholarship of the Hungarian Academy of Sciences (BO/00148/26).
+
+\section*{Declaration of generative AI use}
+Bal\'azs Pej\'o, working with Claude Opus, found the results of this paper. Claude Opus wrote the arguments, the programs and the text, and Claude Fable and Claude Mythos checked them. The author takes full responsibility for the content of the published article.
+
+\section*{Data availability statement}
+The supplementary material, available at \url{https://github.com/pidzso/ue07} in the folder \texttt{rows}, contains the programs that decide the computed parts of Theorems~\ref{thm:A}(b), \ref{thm:small} and~\ref{thm:F}(a) and the statement on three classes for $n\le11$, a second program for each of them, programs that construct and test the orders of Sections~\ref{sec:path} and~\ref{sec:cycle}, a program that checks Table~\ref{tab:tails}, the profile \eqref{eq:six} with its cycles of trades, controls that must fail, and the Lean~4 formalization described in Section~\ref{sec:comp}. A program that reports a stable order for a given profile tests all pairs of agents of this order that can block by (F0).
+
+{\small\begin{thebibliography}{99}
+\bibitem{BCW} D.~Berriaud, A.~Constantinescu, R.~Wattenhofer, Stable dinner party seating arrangements, in: Web and Internet Economics, Lecture Notes in Computer Science, Springer, 2023, pp.~3--20, \url{https://doi.org/10.1007/978-3-031-48974-7_1}. Cited by the numbering of arXiv:2305.09549v2.
+
+\bibitem{BBDLMS} D.~Bil\`o, V.~Bil\`o, M.~D\"oring, P.~Lenzner, L.~Molitor, J.~Schmidt, Schelling games with continuous types, in: Proceedings of the Thirty-Second International Joint Conference on Artificial Intelligence, 2023, pp.~2520--2527, \url{https://doi.org/10.24963/ijcai.2023/280}. Cited by the numbering of arXiv:2305.06819.
+
+\bibitem{BHJ25} H.~L.~Bodlaender, T.~Hanaka, L.~Jaffke, H.~Ono, Y.~Otachi, T.~C.~van der Zanden, Hedonic seat arrangement problems, Autonomous Agents and Multi-Agent Systems 39(2) (2025), 33, \url{https://doi.org/10.1007/s10458-025-09711-x}.
+
+\bibitem{BW24} F.~Brandt, A.~Wilczynski, On the convergence of swap dynamics to Pareto-optimal matchings, Journal of Artificial Intelligence Research 80 (2024), 1063--1098, \url{https://doi.org/10.1613/jair.1.15305}.
+
+\bibitem{BKPSTW} M.~Buci\'c, M.~Kwan, A.~Pokrovskiy, B.~Sudakov, T.~Tran, A.~Z.~Wagner, Nearly-linear monotone paths in edge-ordered graphs, Israel Journal of Mathematics 238(2) (2020), 663--685, \url{https://doi.org/10.1007/s11856-020-2035-7}. Cited by the numbering of arXiv:1809.01468v3.
+
+\bibitem{CK71} V.~Chv\'atal, J.~Koml\'os, Some combinatorial theorems on monotonicity, Canadian Mathematical Bulletin 14(2) (1971), 151--157, \url{https://doi.org/10.4153/cmb-1971-028-8}.
+
+\bibitem{HLSW} M.~de la Haye, P.~Lenzner, F.~Soheil, M.~Wunderlich, Metric hedonic games on the line, in: Proceedings of the 25th International Conference on Autonomous Agents and Multiagent Systems, 2026, \url{https://doi.org/10.65109/cjct2898}. Cited by the numbering of arXiv:2602.05888v2.
+
+\bibitem{Pe05} B.~Pej\'o, Neighbourhood stable seating on a path: at most 22 agents, or sufficiently many, manuscript, \url{https://github.com/pidzso/ue05}.
+
+\bibitem{companion} B.~Pej\'o, Swap-stable seatings at separate tables under iteratively mutually best preferences, manuscript, \url{https://github.com/pidzso/ue07}, folder \texttt{tables}.
+
+\bibitem{Pi18} B.~Pittel, On random exchange-stable matchings, Mathematical Social Sciences 93 (2018), 1--13, \url{https://doi.org/10.1016/j.mathsocsci.2018.01.002}.
+
+\bibitem{Rod} J.~Rodr\'iguez, Seat arrangement problems under B-utility and W-utility, preprint, arXiv:2406.09965v2, 2026.
+
+\bibitem{Wi23} A.~Wilczynski, Ordinal hedonic seat arrangement under restricted preference domains: swap stability and popularity, in: Proceedings of the Thirty-Second International Joint Conference on Artificial Intelligence, 2023, pp.~2906--2914, \url{https://doi.org/10.24963/ijcai.2023/324}.
+\end{thebibliography}}
+
+\end{document}

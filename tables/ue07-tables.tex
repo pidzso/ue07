@@ -1,0 +1,858 @@
+\documentclass[11pt]{article}
+\usepackage[hmargin=1in,vmargin=0.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{tikz}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{question}[theorem]{Question}
+\theoremstyle{plain}
+\newtheorem{mainthm}{Theorem}
+\renewcommand{\themainthm}{\Alph{mainthm}}
+
+\title{Swap-stable seatings at separate tables under iteratively mutually best preferences}
+\author{Bal\'azs Pej\'o\\[2pt] {\small CrySyS Lab, Budapest University of Technology and Economics, Budapest, Hungary}\\ {\small\texttt{pejo@crysys.hu}}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+People sit at separate tables of prescribed sizes, and each ranks all others. A seating is swap-stable if no two people at different tables both prefer the company they get by changing places. Wilczynski (IJCAI 2023) asked whether iteratively mutually best preferences, which split the people into successive pairs of mutual favourites, guarantee a swap-stable seating. The answer depends on how people compare sets of companions. Let $t$ be the number of tables of size one and $q$ the number of tables of odd size at least three. If only the best companion counts, a stable seating always exists if and only if $t\ge q-2$, and one explicit profile per group size fails otherwise. Under the responsive rule, $k$ tables of three can fail for every $k\ge3$, while a stable seating always exists if no odd size at least three occurs more than twice. Under the rule of Fishburn and G\"ardenfors a stable seating always exists if no table has size three and, by a computer-assisted proof, if $q\le t+6$. Under this rule random preferences at many tables of odd size allow one with high probability, for tables of three even without the mutually best pairs.
+\end{abstract}
+
+\noindent\textbf{Keywords:} hedonic seat arrangement, swap stability, exchange stability, roommate problem, coalitions of fixed size, preference extension.
+
+\noindent\textbf{MSC 2020:} 91B68 (primary); 91A12, 91B08, 05C70, 60C05 (secondary).
+
+\section{Introduction}\label{sec:intro}
+
+\subsection{The question}
+
+A group of people is to be seated at separate tables, and the size of every table is given. Everybody ranks all the others, without ties, and cares only about who sits at the same table. After the seating is announced, two people at different tables may change places if both of them prefer the new company. A seating in which no two people want to do this is called \emph{swap-stable}. Does such a seating exist?
+
+For tables of two this is the roommate problem with the stability notion of Alcalde~\cite{Alcalde}, usually called \emph{exchange stability}. A stable seating need not exist, and it is NP-complete to decide whether it does \cite{Cechlarova}. There is a natural condition on the rankings under which the answer for tables of two is positive. Suppose that two people are each other's favourite. Put them aside. Suppose that among the remaining people there are again two who are each other's favourite, put them aside, and so on until at most one person is left. Rankings with this property are called \emph{iteratively mutually best}, or IMB for short. The condition goes back to Abizada~\cite{Abizada}, see~\cite{Wil}. If each of the successive pairs gets a table of two, then the first pair is content, the second pair could only be tempted by the first, and in general nobody finds a partner for a swap.
+
+Wilczynski~\cite{Wil} studied swap stability for seats that are the vertices of an arbitrary graph, where the company of a person consists of the neighbours. Separate tables correspond to a \emph{cluster graph}, a disjoint union of complete graphs. One of the results of \cite{Wil} is that IMB rankings guarantee a stable seating if at most one table has odd size at least three. For general cluster graphs, according to \cite{Wil}, it ``remains open whether IMB preferences allow for the existence of a stable arrangement''. This paper is about that question.
+
+The question has one more ingredient. A person ranks single people, but has to compare sets of companions, and there are several ways to do this. Suppose that your present companions are your second and your fourth favourite, and that you are offered the first and the third. If you look at the best companion only, you accept. You also accept if you compare the best with the best and the second best with the second best. You do not accept if you insist that every new companion be better than every old one. The question in \cite{Wil} names no rule. We show that the answer depends on the rule, and we treat the three rules just described.
+
+\subsection{Definitions}
+
+There are $n$ \emph{agents}. Each agent $x$ has a strict ranking of all other agents, and $a\succ_x b$ means that $x$ prefers $a$ to $b$. The rankings together form a \emph{profile}. A \emph{list} is a multiset of positive integers, the sizes of the cliques of a cluster graph, with sum $n$. A \emph{partition for the list} is a partition of the agents into cliques of these sizes. A clique of size one is a \emph{singleton}, and a clique of size three is a \emph{triangle}. We write $X-x$ and $T+v$ for $X\setminus\{x\}$ and $T\cup\{v\}$.
+
+Let $X\neq Y$ be two cliques of a partition, both of size at least two, and let $x\in X$ and $y\in Y$. If $x$ and $y$ swap, then $x$ gives up the \emph{old} set $X-x$ and is \emph{offered} the \emph{new} set $Y-y$, and $y$ gives up $Y-y$ for $X-x$. The two sets are disjoint and nonempty. Their members are the old and the new \emph{neighbours} of $x$. We say that $x$ \emph{gains} by this swap if it prefers the new set to the old one, by the rule in force. If both $x$ and $y$ gain, they \emph{block}, and so do their cliques $X$ and $Y$. A partition is \emph{stable} if nobody blocks. An agent that is alone in its clique never takes part in a swap, because comparisons are defined for nonempty sets only. This is also the convention of \cite{Wil}.
+
+\begin{definition}\label{def:rules}
+Let $N$ and $O$ be disjoint nonempty sets of agents, and let $x$ be an agent outside both. The agent $x$ prefers $N$ to $O$
+\begin{itemize}\itemsep0pt
+\item under the \emph{best-only} rule, if the best member of $N$ is better for $x$ than the best member of $O$;
+\item under the \emph{responsive} rule, \emph{RS} for short, if $|N|\ge|O|$ and for every $i\le|O|$ the $i$-th best member of $N$ is better for $x$ than the $i$-th best member of $O$;
+\item under the rule \emph{FG}, if every member of $N$ is better for $x$ than every member of $O$.
+\end{itemize}
+\end{definition}
+
+On disjoint sets the RS rule is the responsive set extension of \cite{Wil}: $x$ prefers $N$ to $O$ if and only if $N$ has the larger sum of utilities for all positive utilities of single agents that agree with the ranking of $x$. Indeed, if the RS comparison fails at some $i\le|O|$, take the least such $i$, and take utilities close to $1$ for the agents that are at least as good as the $i$-th best member of $O$ and close to $0$ for the others; then $O$ has the larger sum. The extensions of Fishburn and of G\"ardenfors, as defined in \cite{Wil}, agree on disjoint sets, and there they are the rule FG.
+
+A general \emph{preference extension} assigns to each ranking a comparison of nonempty sets. Following \cite{Wil} we call it \emph{best-compatible} if $x$ never prefers $N$ to $O$ when $O$ contains an agent that is better for $x$ than all members of $N$. The three rules are best-compatible. So are the lexicographic comparison that starts with the best member, and the comparison of sums of the utilities $2^{\,n-r}$, where $r$ is the rank. The comparison of sums for other positive utilities need not be best-compatible.
+
+\begin{lemma}\label{lem:weakest}
+A partition that is best-only-stable is stable for every best-compatible extension.
+\end{lemma}
+\begin{proof}
+Old and new sets are disjoint, so one of them contains an agent that is better for $x$ than all members of the other. If $x$ gains under a best-compatible extension, this agent is in the new set, and $x$ gains under the best-only rule.
+\end{proof}
+
+A profile is \emph{iteratively mutually best} (IMB) if $\lfloor n/2\rfloor$ disjoint pairs $P_1,P_2,\dots$ of agents can be ordered in such a way that each member of $P_i$ prefers the other member of $P_i$ to all agents of later pairs and to the agent that is in no pair, if $n$ is odd. We fix such an order, the \emph{pair order}. The other member of the pair of $x$ is its \emph{partner} $x'$. The agent without a partner is the \emph{last agent} $\ell$, and it counts as later than all pairs. Nothing is assumed about the place of agents of earlier pairs in the ranking of $x$, and nothing about the ranking of $\ell$. If whole pairs and possibly $\ell$ are removed, the remaining agents again form an IMB profile, with the induced order.
+
+An agent $x$ of a pair $P$ has an \emph{arrow} to an earlier pair $Q$, and we say that there is an arrow from $P$ to $Q$, if $x$ prefers a member of $Q$ to its partner. The arrow is \emph{strong} if $x$ prefers both members of $Q$ to its partner.
+
+\subsection{Results}
+
+Throughout, $t$ is the number of singletons of the list and $q$ is the number of its cliques of odd size at least three. ``Always'' means: for every IMB profile.
+
+\begin{mainthm}\label{thm:A}
+{\rm(a)} If $t\ge q-2$, then every IMB profile has a best-only-stable partition for the list. This partition is stable for every best-compatible extension, RS and FG included, and it can be found in polynomial time.
+
+{\rm(b)} If $t\le q-3$, then the IMB profile $V_n$ of Definition~\ref{def:Vn} has no best-only-stable partition for the list.
+
+Hence the following are equivalent for every list: every IMB profile has a best-only-stable partition; $V_n$ has one; $t\ge q-2$. The same three statements are equivalent for every best-compatible extension under which $x$ prefers $N$ to $O$ whenever $N$ and $O$ are disjoint and the best member of $N$ is better for $x$ than the best member of $O$.
+\end{mainthm}
+
+In particular, two odd cliques never prevent stability under any best-compatible extension. The last sentence of the theorem applies to the lexicographic comparison from the best and to the utilities $2^{\,n-r}$. It does not apply to FG, to RS, or to general utilities. Part (b) says nothing about these rules. For them the picture is different.
+
+\begin{mainthm}\label{thm:B}
+For every $k\ge3$ there is an IMB profile on $3k$ agents that has no RS-stable partition into $k$ triangles. Nine is the least number of agents for which an IMB profile and a list without RS-stable partition exist.
+\end{mainthm}
+
+A swap that is a gain under RS is a gain for every positive utility that agrees with the ranking. Hence the profiles of Theorem~\ref{thm:B} have no stable partition for any such utilities, nor for the lexicographic comparison, nor for the best-only rule. They say nothing about FG.
+
+Under RS only cliques of equal size block. Existence therefore depends on how often the odd sizes occur. For a list let $m_s$ be the number of cliques of size $s$. Call an odd size $s\ge3$ \emph{critical} if $m_s\ge3$, and put $d_s=m_s-2$ for a critical size. Let
+\begin{equation}\label{eq:h}
+h=t+\sum_{\substack{s\ \mathrm{even}\\ m_s\ge1}}s+\sum_{\substack{s\ge3\ \mathrm{odd}\\ m_s=1}}s+\sum_{\substack{s\ge3\ \mathrm{odd}\\ m_s=2}}(s-1).
+\end{equation}
+
+\begin{mainthm}\label{thm:C}
+If the critical sizes of a list can be ordered as $c_1,\dots,c_r$ in such a way that
+\begin{equation}\label{eq:crit}
+d_{c_1}+\dots+d_{c_j}\le h+2(j-1)\qquad\text{for }j=1,\dots,r,
+\end{equation}
+then every IMB profile has an RS-stable partition for the list. In particular:
+{\rm(a)} if no odd size at least three occurs more than twice, an RS-stable partition always exists;
+{\rm(b)} if exactly one odd size $s\ge3$ occurs three times or more, it always exists if $m_s-2\le h$;
+{\rm(c)} if every odd size at least three occurs at most three times, it always exists, except possibly when the list consists only of odd sizes at least three each of which occurs exactly three times.
+\end{mainthm}
+
+So three triangles alone can fail, but three triangles and any clique of another size that occurs once or twice cannot.
+
+Under the most cautious rule, FG, we know of no failure at all.
+
+\begin{mainthm}\label{thm:D}
+Let a list have $p$ triangles, $t$ singletons, any number of cliques of size two, and cliques of sizes $s_1,\dots,s_r\ge4$. If
+\begin{equation}\label{eq:D}
+p\le t+(s_1-4)+\dots+(s_r-4),
+\end{equation}
+then every IMB profile has an FG-stable partition for the list. In particular this holds if no clique has size three.
+\end{mainthm}
+
+\begin{mainthm}[computer-assisted]\label{thm:E}
+If $q\le t+6$, then every IMB profile has an FG-stable partition for the list. In particular at most six odd cliques of size at least three never prevent FG-stability.
+\end{mainthm}
+
+What is left are lists with $q\ge t+7$ that violate \eqref{eq:D}. For many cliques we can show that failure is rare. Call a ranking of $x$ \emph{compatible} with a pair order if $x$ prefers its partner to all later agents; every ranking of $\ell$ is compatible.
+
+\begin{mainthm}\label{thm:F}
+{\rm(a)} There are constants $q_0$ and $C$ with the following property. Take any cluster graph with $q\ge q_0$ odd cliques of size at least three and $t$ singletons, fix the pair order, choose any $q$ of the last $q+t$ agents, and fix any compatible rankings of all other agents. If the $q$ chosen agents draw independent uniformly random compatible rankings, then an FG-stable partition exists with probability at least $1-C(\ln q)^6/q$.
+
+{\rm(b)} Let $T\ge0$ be fixed. If $3g+t$ agents, $0\le t\le Tg$, have independent uniformly random strict rankings, without any IMB condition, then the probability that they have an FG-stable partition into $g$ triangles and $t$ singletons tends to $1$ as $g\to\infty$, uniformly in $t$.
+\end{mainthm}
+
+The constant $q_0$ that our proof of (a) gives is astronomically large. Part (a) speaks of a fixed pair order, and not of a uniformly random IMB profile.
+
+\begin{table}[t]
+\centering\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}p{0.11\textwidth}p{0.36\textwidth}p{0.21\textwidth}p{0.22\textwidth}@{}}
+\hline
+rule & a stable partition always exists & it can fail to exist & open\\
+\hline
+best-only & if and only if $t\ge q-2$ (Theorem~\ref{thm:A}) & if and only if $t\le q-3$, by the profile $V_n$ & nothing\\
+RS & if no odd size $\ge3$ occurs more than twice, and more generally under \eqref{eq:crit} (Theorem~\ref{thm:C}) & for $k$ triangles, $k\ge3$ (Theorem~\ref{thm:B}) & three cliques of size five; four triangles and a singleton\\
+FG & if $p\le t+\sum(s_i-4)$ (Theorem~\ref{thm:D}); if $q\le t+6$ (Theorem~\ref{thm:E}$^*$); without strong arrows (Theorem~\ref{thm:strong}) & no example known & lists that violate both inequalities; the smallest is seven triangles\\
+\hline
+\end{tabular}
+\caption{IMB profiles on cluster graphs under the three rules, with examples of open lists. A star marks computer-assisted proofs. Here $t$, $p$, $q$ are the numbers of singletons, of triangles and of odd cliques of size at least three, and the $s_i$ are the sizes that are at least four.}\label{tab:summary}
+\end{table}
+
+Table~\ref{tab:summary} summarizes the results for IMB profiles. The paper contains further statements. For three equal odd cliques of size $s$ under RS, a failing profile must have a cycle of favourites with at least $s+1$ agents (Theorem~\ref{thm:three}). Three triangles beside other sizes, each occurring three times, do no harm under RS if the other sizes do none (Proposition~\ref{prop:mixed}). Under FG, profiles without strong arrows always have a stable partition (Theorem~\ref{thm:strong}). For arbitrary rankings under FG we show existence for a few large cliques, for three triangles, and whenever there are many singletons (Section~\ref{sec:arb}), and we show that improving swaps can run in a cycle (Proposition~\ref{prop:cycle}).
+
+\subsection{Relation to earlier work}\label{sec:earlier}
+
+Theorem~\ref{thm:A}(a) extends Corollary~1 of \cite{Wil} from one odd clique to two, and to any number of odd cliques with enough singletons. Wilczynski's corollary is for every best-compatible extension, as is ours. Theorem~5 of \cite{Wil} shows that all cluster graphs admit stable arrangements for every best-compatible extension if the rankings are narcissistically single-peaked, a condition stronger than IMB. Theorems~\ref{thm:A}(b) and~\ref{thm:B} show that this theorem does not extend to all IMB profiles. To our knowledge the bound $t\ge q-2$ is the first exact threshold for swap stability on cluster graphs under IMB preferences.
+
+Without the IMB condition, failure for triangles is known. Massand and Simon \cite[Example~2]{MS} describe six agents with additive utilities along a directed cycle of length six who have no stable allocation to two triangles. In that example no two agents are each other's favourite. By Theorem~\ref{thm:A}(a), six agents with IMB preferences always have a partition into two triangles that is stable for every best-compatible extension. Boehmer and Elkind \cite[Theorem~5.2]{BE} give nine agents of two types and three rooms of size three without an exchange stable outcome. There the preferences concern the fraction of agents of a type in the room, and not single agents.
+
+Bil\`o, Monaco and Moscardelli \cite{BMM,BMMext} study swaps between coalitions of fixed sizes for additive utilities that are symmetric. The sum of all utilities is then a potential function, so sequences of improving swaps end in a stable outcome \cite{BMMext}. Rankings are not symmetric in this sense. By Proposition~1 of \cite{Wil} improving swaps can cycle for cliques of size two, and Proposition~\ref{prop:cycle} shows a cycle for two triangles under FG.
+
+Pittel \cite{Pittel} studied exchange-stable matchings for random rankings and proved that their expected number tends to $e^{1/2}$ in the one-sided case. Theorem~\ref{thm:F} is, to our knowledge, the first high-probability existence result for exchange-stable partitions into triples; it is for the rule FG. For the ordinary stability of the roommate problem, conditions that forbid certain cycles of preferences are classical, see Tan \cite{Tan} and Chung \cite{Chung}. Our Theorem~\ref{thm:three} is of this kind for swaps, and what is new there, to our knowledge, is the bound on the length of the cycle.
+
+To our knowledge the other results are new as well. Two of them are simple observations: that under RS only cliques of equal size block, and the first-moment bound of Proposition~\ref{prop:count}. In a companion paper \cite{companion} we treat seats in a row and at a round table.
+
+\subsection{The idea of the proofs}\label{sec:ideas}
+
+If cliques are filled one after the other with whole pairs in the pair order, their members never gain, because everybody whom they prefer to their partner is already seated in these cliques. This disposes of the even cliques. An odd clique needs one agent whose partner sits elsewhere, and the difficulty is to place these agents. We use two devices. The first is \emph{serial choice}: if several cliques are waiting for one more member, the free agents choose in turn, and of any two of them the one who chose first could have had the place of the other. The second is \emph{cutting}. If somebody's favourite is not the own partner, then one can find $k$ pairs whose members have their favourites among themselves, together with one agent $v$ from outside whose favourite is in these pairs. These $2k+1$ agents form a clique that never blocks. The price is the partner of $v$, who has lost $v$ and is sent to a singleton or to the end of the procedure. Two odd cliques can be handled at once without any price. This is where the number $q-2$ comes from.
+
+The profile $V_n$ shows that the price has to be paid. In it one member of every pair prefers all agents of the preceding pairs to its partner. Two cliques that do not block then occupy two separate stretches of the pair order, and between them half of a pair is left over. For Theorem~\ref{thm:B} we give a profile with nine agents and a proof by successive exclusion of all types of triangles.
+
+Under RS a displaced agent can sit in any clique whose size occurs only once, and Theorem~\ref{thm:C} counts such seats. Under FG a gain is so demanding that a clique of size at least four can hide displaced agents: one early pair attracts them, and one late pair deters everybody else. This gives Theorem~\ref{thm:D}. For Theorem~\ref{thm:E} the cutting procedure reduces the lists that Theorems~\ref{thm:A} and~\ref{thm:D} leave open to a single clique, to nine agents and three triangles, or to twelve agents and four triangles. In Theorem~\ref{thm:F} each odd clique consists of pairs that were fixed before and of one random agent who likes one of their members very much.
+
+\paragraph{What is proved by hand and what is computed.} All lettered theorems except Theorem~\ref{thm:E} are proved by hand, and so is the reduction of Theorem~\ref{thm:E} to finite statements on nine and on twelve agents. These two statements, Propositions~\ref{prop:nine} and~\ref{prop:twelve}, are decided by a satisfiability solver, and so is the finite statement on seven pairs in Proposition~\ref{prop:pool}. In Proposition~\ref{prop:cycle} the complete list of swaps between ten partitions is computed. Section~\ref{sec:comp} describes the computations.
+
+\section{Preliminaries}\label{sec:prelim}
+
+For a set $R$ of agents and $x\in R$ let $f_R(x)$ be the favourite of $x$ in $R-x$. A set $K\subseteq R$ is \emph{closed in $R$} if $f_R(x)\in K$ for every $x\in K$. If $R$ is a union of pairs, then $f_R(x)$ is the partner of $x$ or an agent of an earlier pair. We say that a pair is \emph{mutually favourite in $R$} if its members are each other's favourites in $R$.
+
+\begin{lemma}\label{lem:early}
+Let cliques $E_1,E_2,\dots$ be filled one after the other with whole pairs in the pair order, and let all other cliques contain later agents only. Then under the best-only rule no $E_i$ blocks with any other clique.
+\end{lemma}
+\begin{proof}
+Let $x\in E_i$. All agents that $x$ prefers to its partner belong to earlier pairs and sit in $E_1\cup\dots\cup E_i$. The partner of $x$ sits in $E_i$. Hence $x$ gains by no swap with a member of $E_j$, $j>i$, or of another clique. For $E_j$ with $j<i$ exchange the roles.
+\end{proof}
+
+By Lemma~\ref{lem:weakest} the conclusion holds for every best-compatible extension. We shall use this repeatedly: a set of cliques of even size can be filled first and forgotten.
+
+\begin{lemma}[serial choice]\label{lem:serial}
+Let $T_1,\dots,T_m$ be disjoint nonempty sets, the \emph{cores}, contained in different cliques $Y_1,\dots,Y_m$. Let the agents of the sets $Y_i\setminus T_i$, the \emph{choosers}, take their seats one after the other, each in a clique $Y_i$ that has a free seat and whose core contains, among the cores of the cliques with a free seat, the agent that the chooser likes best. Let $w\in Y_i$ and $u\in Y_j$ be choosers, $i\ne j$.
+\begin{itemize}\itemsep0pt
+\item[{\rm(a)}] If $Y_j$ had a free seat when $w$ chose, then under FG $w$ gains from no set that contains $T_j$.
+\item[{\rm(b)}] Under FG, $w$ and $u$ do not block. If $Y_i=T_i+w$ and $Y_j=T_j+u$, they do not block under the best-only rule either.
+\end{itemize}
+\end{lemma}
+\begin{proof}
+(a) The best member of $T_i$ is better for $w$ than the best member of $T_j$, so $w$ does not prefer every member of $T_j$ to every member of $T_i$.
+(b) Of $w$ and $u$ the one that chose first, say $w$, had a free seat in both cliques. By the swap it is offered a set that contains $T_j$. Under FG use (a). In the second case the old set of $w$ is $T_i$ and the new one is $T_j$, and the best member of $T_i$ is better.
+\end{proof}
+
+\begin{proposition}\label{prop:mutual}
+If every pair $P_i$ consists of two agents that are each other's favourites among all agents, then every cluster graph has a partition that is stable for every best-compatible extension.
+\end{proposition}
+\begin{proof}
+Fill the even cliques with pairs. Put $(s-1)/2$ pairs into every clique of odd size $s\ge3$ as its core. The other agents choose serially, one for each of these cliques, and the rest are single. An agent that sits with its partner has its favourite and never gains. Two choosers do not block, by Lemma~\ref{lem:serial}(b). So the partition is best-only-stable, and Lemma~\ref{lem:weakest} applies.
+\end{proof}
+
+The next lemma is the main tool for the other profiles.
+
+\begin{lemma}[cutting]\label{lem:cut}
+Let $R$ be a union of $M$ pairs of an IMB profile, and let $1\le k<M$. Then either all pairs of $R$ are mutually favourite in $R$, or there are a union $T$ of exactly $k$ pairs of $R$ that is closed in $R$, and an agent $v\in R\setminus T$ with $f_R(v)\in T$.
+\end{lemma}
+\begin{proof}
+For two different pairs $P,Q$ of $R$ we say that a link leads from $P$ to $Q$ if $f_R(x)\in Q$ for some $x\in P$. Then $Q$ is earlier than $P$. A union of pairs is closed in $R$ if and only if no link leaves it. Suppose that no link enters a closed union of $k$ pairs. Then each such union consists of whole connected components of the undirected graph formed by the links. The set $D$ of the first $k$ pairs of $R$ is closed. Let $P$ be the last pair of any component inside $D$, and let $Q$ be the first pair of any component outside $D$. No link enters $P$ and no link leaves $Q$, so $(D\setminus\{P\})\cup\{Q\}$ is closed too. It differs from $D$ by $P$ and $Q$ only, so $\{P\}$ and $\{Q\}$ are whole components. Hence there are no links at all, and all pairs of $R$ are mutually favourite in $R$.
+\end{proof}
+
+If $T$ and $v$ are as in the lemma, then $C=T+v$ has $2k+1$ members and is closed in $R$. We shall say that $C$ is \emph{cut} from $R$, and we call the partner $v'$ of $v$ the \emph{exile} of the cut. After the cut $R$ is replaced by $R\setminus(C+v')$, which is again a union of pairs.
+
+\begin{lemma}\label{lem:closed}
+Let $R$ be a union of pairs, and let $C\subseteq R$ be a clique of a partition that is closed in $R$.
+\begin{itemize}\itemsep0pt
+\item[{\rm(a)}] Under the best-only rule no member of $C$ gains from a set that consists of members of $R$ and of agents later than all pairs of $R$.
+\item[{\rm(b)}] Under FG no member of $C$ gains from a set that contains a member of $R$ or the last agent $\ell$.
+\end{itemize}
+\end{lemma}
+\begin{proof}
+A member $x$ of $C$ sits with $f_R(x)$, which is at least as good for $x$ as its partner. The partner is better than $\ell$ and than all agents later than $R$. So every agent named in (a) and (b), if it is not in $C$, is worse for $x$ than $f_R(x)$.
+\end{proof}
+
+\section{The best companion decides}\label{sec:best}
+
+In this section gains, blocks and stability refer to the best-only rule.
+
+\subsection{Existence}
+
+\begin{lemma}\label{lem:two}
+Let $a=2k+1\ge3$ and $b\ge3$ be odd. Let $Z$ be a set of $a+b$ agents with arbitrary strict rankings that contains disjoint pairs $Q_1,\dots,Q_{k+1}$ such that the members of $Q_j$ are each other's favourites in $Z\setminus(Q_1\cup\dots\cup Q_{j-1})$, for $j=1,\dots,k+1$. Then $Z$ has a stable partition into cliques of sizes $a$ and $b$.
+\end{lemma}
+\begin{proof}
+Let $S=Q_1\cup\dots\cup Q_k$ and $R=Z\setminus S$, so $|R|=b+1$. For $u\in R$ consider the partition into $S+u$ and $R-u$. The members of $S$ sit with their partners, and all agents that they prefer to their partners are in $S$. So they never gain, and only $u$ can swap, with some $y\in R-u$. For $r\in R$ let $N(r)$ be the set of all members of $R-r$ that $r$ prefers to the best member of $S$. By the swap $u$ exchanges $S$ for $R\setminus\{u,y\}$, and $y$ does the reverse. So $u$ gains if and only if $N(u)\not\subseteq\{y\}$, and $y$ gains if and only if $N(y)\subseteq\{u\}$.
+
+If $N(u)=\emptyset$ for some $u$, then this $u$ never gains, and the partition is stable. So let all sets $N(r)$ be nonempty. Then $y$ gains if and only if $N(y)=\{u\}$. If for some $u$ there is no $y$ with $N(y)=\{u\}$, the partition is stable for this $u$. Otherwise every $u\in R$ is the only element of some set $N(y)$. As $R$ is finite, every set $N(r)$ then has exactly one element. Let $Q_{k+1}=\{p,p'\}$. The favourite of $p$ in $R$ is $p'$. The nonempty set $N(p)$ contains with every agent all members of $R$ that $p$ likes more, so $N(p)=\{p'\}$. In the same way $N(p')=\{p\}$. Take $u=p$. The only $y$ that gains is $p'$, and $p$ does not gain by the swap with $p'$, since $N(p)\subseteq\{p'\}$. The partition is stable.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:A}(a)]
+We fill the even cliques with the first pairs and forget them (Lemma~\ref{lem:early}). If $q\le1$, then at most one clique with more than one seat is left, and the other agents take the remaining seats in any way. Let $q\ge2$, and let $S$ be the sum of the odd sizes that are at least three. There remain $S+t\ge S+q-2$ agents, and $S+q$ is even. So there are at least $(S+q-2)/2$ further pairs. Let $R$ consist of the next $(S+q-2)/2$ pairs. All later agents are seated alone. We claim that $R$ can be split into the $q$ odd cliques and $q-2$ single agents without a block, and prove this by induction on $q$.
+
+For $q=2$ let $a=2k+1$ and $b$ be the sizes. Then $R$ consists of $(a+b)/2\ge k+1$ pairs, and Lemma~\ref{lem:two} applies.
+
+Let $q\ge3$. If all pairs of $R$ are mutually favourite in $R$, apply Proposition~\ref{prop:mutual} to $R$. Otherwise let $2k+1$ be one of the odd sizes. Since $S\ge2k+1+3(q-1)$, the set $R$ consists of more than $k$ pairs. Cut a clique $C$ of size $2k+1$ from $R$ by Lemma~\ref{lem:cut} and seat the exile alone. By Lemma~\ref{lem:closed}(a) the members of $C$ gain by no swap with other members of $R$. The remaining pairs are $(S-2k-1+(q-1)-2)/2$ in number, and the claim for $q-1$ finishes the proof.
+
+The pair order is found by removing mutual favourites repeatedly. If there is a link in the situation of Lemma~\ref{lem:cut}, then by the proof of that lemma the set $D$, or $(D\setminus\{P\})\cup\{Q\}$ for suitable pairs $P$ and $Q$, is closed and entered by a link, so $T$ and $v$ are found by trying these sets. All other steps of the construction take polynomial time. By Lemma~\ref{lem:weakest} the partition is stable for every best-compatible extension.
+\end{proof}
+
+\subsection{The profile \texorpdfstring{$V_n$}{Vn}}
+
+\begin{definition}\label{def:Vn}
+The agents of $V_n$ are $0,1,\dots,n-1$. For $k\ge0$ let $a_k=2k$ and $b_k=2k+1$. The pairs are $\{a_k,b_k\}$, in the order of $k$. If $n$ is odd, then $n-1$ is the agent $a_k$ of the last index $k$ and has no partner. A pair is \emph{lower} or \emph{higher} than another one according to $k$.
+\begin{itemize}\itemsep0pt
+\item $a_k$ ranks first all agents of lower pairs in decreasing order of their numbers, then $b_k$ (if it exists), then all agents of higher pairs in decreasing order.
+\item $b_k$ ranks first $a_k$, then all agents of lower pairs in decreasing order, then all agents of higher pairs in decreasing order.
+\end{itemize}
+\end{definition}
+
+Each agent of a pair prefers its partner to all agents of higher pairs, so $V_n$ is an IMB profile. The favourite of every agent $x\ge1$ is $x-1$, and the favourite of $0$ is $1$. Figure~\ref{fig:Vn} shows $V_{10}$.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1.25cm,y=1cm,>=stealth]
+\foreach \k in {0,1,2,3,4} {
+  \draw[rounded corners=6pt,gray] (2*\k-0.38,-0.38) rectangle (2*\k+1.38,0.38);
+}
+\foreach \i in {0,...,9} \node[circle,draw,fill=white,inner sep=1.5pt,minimum size=15pt] (v\i) at (\i,0) {\small$\i$};
+\foreach \i/\j in {2/1,3/2,4/3,5/4,6/5,7/6,8/7,9/8} \draw[->] (v\i) to[bend right=38] (v\j);
+\draw[->] (v1) to[bend right=38] (v0);
+\draw[->] (v0) to[bend right=38] (v1);
+\foreach \k in {0,1,2,3,4} {
+  \node at (2*\k,-0.62) {\footnotesize$a_{\k}$};
+  \node at (2*\k+1,-0.62) {\footnotesize$b_{\k}$};
+}
+\draw[thick] (-0.3,-1.05) -- (2.3,-1.05) (2.7,-1.05) -- (3.3,-1.05) (3.7,-1.05) -- (6.3,-1.05) (6.7,-1.05) -- (9.3,-1.05);
+\end{tikzpicture}
+\caption{The profile $V_{10}$. Boxes are pairs, and an arrow leads from each agent to its favourite. The four lines at the bottom show a best-only-stable partition for the list $3,3,3,1$: here $q=3$ and $t=1=q-2$. Each of the first two triangles contains the lowest pair that it meets. They lie in separate stretches of the pair order and leave agent $3$ between them.}\label{fig:Vn}
+\end{figure}
+
+In terms of the numbers this means: \emph{every agent ranks first the smaller agents and then the larger ones, both in decreasing order, except that $a_k$ puts $b_k$ before all other larger agents.}
+
+Let us call a set with at least two agents \emph{full} if it contains both agents of the lowest pair that it meets.
+
+\begin{lemma}\label{lem:Vn}
+Let $X$ and $Y$ be disjoint sets of agents of $V_n$ that do not block, with $|X|,|Y|\ge2$ and $|X|+|Y|\ge5$. Then
+\begin{itemize}\itemsep0pt
+\item[{\rm(a)}] one of the two sets is full, and all agents of the other set lie in pairs higher than its lowest pair;
+\item[{\rm(b)}] if both sets are full, then all agents of one of them lie in lower pairs than all agents of the other.
+\end{itemize}
+\end{lemma}
+
+\begin{proof}
+Let $x_0$ be the smallest agent of $X\cup Y$, say $x_0\in X$, and let $x_1$ be the second smallest agent of $X$. Let $y_1<y_2$ be the two smallest agents of $Y$. Every agent prefers all smaller agents to all larger ones. So $y_1$, whose old neighbours are all larger, gains by a swap if it is offered a smaller agent. In particular it gains by a swap with any $x\in X-x_0$.
+
+We first show that all agents of $X$ are smaller than $y_2$. Otherwise let $x$ be the smallest agent of $X$ that is larger than $y_2$. Then $x\ne x_0$, and each old neighbour of $x$ is smaller than $y_2$ or larger than $x$. By the swap with $y_1$ the agent $x$ is offered $y_2$ and gains. So $x$ and $y_1$ block, a contradiction.
+
+(a) We show that $X$ is full. Then the agents of $Y$, which are larger than $x_0$, lie in pairs higher than the lowest pair of $X$. Suppose that $X$ is not full. Then the partner of $x_0$ is not in $X$, and the best old neighbour of $x_0$ is the largest agent of $X$. So $x_0$ gains by a swap if it is offered an agent of $Y$ other than $y_1$. If $x_1<y_1$, then $x_0$ and $y_1$ block, since $x_0$ is offered $y_2$ and $y_1$ is offered $x_1$. Let $y_1<x_1$. Then all agents of $X-x_0$ lie between $y_1$ and $y_2$. The best old neighbour of $y_2$ is $y_1$, so $y_2$ gains by a swap if it is offered an agent of $X-x_0$. If $|Y|\ge3$, then $x_0$ and $y_2$ block, since $x_0$ is offered a third agent of $Y$ and $y_2$ is offered $x_1$. If $|Y|=2$, then $|X|\ge3$, and $x_1$ and $y_2$ block: $y_2$ is offered a third agent of $X$, and $x_1$ is offered $y_1$, which is better for $x_1$ than its best old neighbour $x_0$. This is a contradiction in each case.
+
+(b) If $Y$ is full too, then $y_1$ and $y_2$ form its lowest pair. All agents of $X$ are smaller than $y_2$ and different from $y_1$, so they lie in lower pairs.
+\end{proof}
+
+The assumption $|X|+|Y|\ge5$ is needed: the sets $\{a_1,a_3\}$ and $\{a_2,a_4\}$ do not block.
+
+\begin{proof}[Proof of Theorem~\ref{thm:A}(b) and of the equivalences]
+Let a best-only-stable partition of $V_n$ for a list with $q\ge3$ be given. We show that $t\ge q-2$. By Lemma~\ref{lem:Vn}(a) at least one of any two odd cliques of size at least three is full. So at most one of these cliques is not full. Let $X_1,\dots,X_m$ be the full ones, ordered by their lowest pairs, $m\ge q-1\ge2$. By Lemma~\ref{lem:Vn}(b) all agents of $X_i$ lie in lower pairs than all agents of $X_j$ if $i<j$. Let $P$ be the lowest pair of $X_m$.
+
+Let $i<m$. Since $|X_i|$ is odd, there is an agent $u\in X_i$ that has no partner in $X_i$. The pair of $u$ is lower than $P$, so $u$ has a partner $u'$. Let $K$ be the clique of $u'$, and suppose that it has at least two members. If $K$ is full, then $X_i$ and $K$ share no pair by Lemma~\ref{lem:Vn}(b), but they share the pair of $u$. If $K$ is not full, then by Lemma~\ref{lem:Vn}(a), applied to $X_m$ and $K$, all agents of $K$ lie in pairs higher than $P$, but $u'$ does not. So $u'$ is a singleton. Different indices $i$ give different agents $u'$. Hence $t\ge m-1\ge q-2$.
+
+This proves (b). With (a) the three statements are equivalent for the best-only rule. An extension as in the last sentence of the theorem agrees with the best-only rule on disjoint nonempty sets, by best-compatibility and by the assumption, so it has the same stable partitions.
+\end{proof}
+
+\section{The responsive rule}\label{sec:RS}
+
+In this section gains, blocks and stability refer to RS, unless another rule is named. If two cliques have different sizes, then the member of the larger one is offered fewer agents than it has, and does not gain. So \emph{only cliques of equal size block}. In particular all partitions are stable if the sizes are different.
+
+\subsection{Three or more triangles}\label{sec:nine}
+
+The nine agents of the first profile are three pairs of \emph{twins} $A,A'$ and $B,B'$ and $C,C'$, and three agents $x,y,z$. The twins of a pair have the same ranking, up to their names. In the following rows, best first, the letter of the agent itself stands for its twin, and any other capital letter stands for the two twins of that name, in either order.
+\begin{equation}\label{eq:nine}
+\begin{array}{rl@{\qquad\qquad}rl}
+A:& A\ y\ z\ x\ C\ B & x:& y\ C\ z\ B\ A\\
+B:& A\ B\ z\ x\ C\ y & y:& C\ x\ B\ z\ A\\
+C:& B\ C\ z\ A\ x\ y & z:& y\ B\ x\ A\ C
+\end{array}
+\end{equation}
+The pairs $AA'$, $BB'$, $CC'$, $xy$, in this order, with the last agent $z$, show that this is an IMB profile. Figure~\ref{fig:nine} shows its arrows.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=stealth]
+\foreach \x/\a/\b/\n in {0/A/A'/1, 3/B/B'/2, 6/C/C'/3, 9/x/y/4} {
+  \draw[rounded corners=7pt,gray] (\x-0.45,-0.95) rectangle (\x+0.45,0.95);
+  \node[circle,draw,inner sep=1pt,minimum size=17pt] (t\n) at (\x,0.45) {\small$\a$};
+  \node[circle,draw,inner sep=1pt,minimum size=17pt] (b\n) at (\x,-0.45) {\small$\b$};
+}
+\node[circle,draw,inner sep=1pt,minimum size=17pt] (z) at (11.6,-0.45) {\small$z$};
+\draw[->] (t2) -- (0.5,0.35); \draw[->] (b2) -- (0.5,-0.35);
+\draw[->] (t3) -- (3.5,0.35); \draw[->] (b3) -- (3.5,-0.35);
+\draw[->] (b4) -- (6.5,-0.35);
+\draw[->,dashed] (t4) to[out=0,in=0,looseness=1.6] (b4);
+\draw[->,dashed] (z) -- (b4);
+\end{tikzpicture}
+\caption{The profile \eqref{eq:nine}. Boxes are the pairs, in the pair order from left to right. Solid arrows lead from an agent to the pairs that it prefers to its partner. All these arrows are strong. The dashed arrows lead from $x$ and $z$ to their favourite $y$.}\label{fig:nine}
+\end{figure}
+
+\begin{proposition}\label{prop:nineRS}
+The nine agents with the rankings \eqref{eq:nine} have no RS-stable partition into three triangles.
+\end{proposition}
+\begin{proof}
+We name triangles and pairs by letters and write $A$ for any of the twins $A,A'$. For instance, a triangle of \emph{type} $BCC$ consists of $C,C'$ and one of $B,B'$. We show that a stable partition contains no triangle of the twenty types listed in Table~\ref{tab:twenty}. The lines are treated in order. Suppose that a partition contains a triangle of the type in some line and no triangle of a type in an earlier line. Let $i$ be the member of this triangle named in the third column, let $P$ be the pair of its neighbours, let $j$ be the agent outside named in the fourth column, and let $Q$ be the pair of the neighbours of $j$. The last column lists all possibilities for $Q$, with one exception that is treated below. Here one has to use that neither $j+Q$ nor the third triangle is of a type excluded before. For every pair $Q$ in the list, $i$ prefers $Q$ to $P$ and $j$ prefers $P$ to $Q$, as one reads off \eqref{eq:nine}. So $i$ and $j$ block. For example, in line~1 the agent $B$ has the neighbours $C,C'$, and $y$ prefers $C,C'$ to all other agents. The pair $Q$ is formed from the other agents $A,A',x,z$ and the second $B$. This gives the seven listed types, and $B$ prefers each of them to $CC'$.
+
+One case is not in the table. In line~14, for the partition into $BBx$, $AAC$ and $Cyz$, the agent $C$ in the triangle $AAC$ has $Q=AA$, which $x$ does not prefer to $BB$. Then $x$ blocks with the other twin $C$, whose neighbours are $y$ and $z$.
+
+Now consider the triangle of $y$. The types $AAy$, $ABy$, $ACy$, $Axy$, $Ayz$, $BBy$, $BCy$, $Bxy$, $Byz$, $CCy$, $Cxy$, $Cyz$ are excluded. So this triangle is $xyz$. The other two triangles consist of the six twins. They are $AAB,BCC$, or $AAC,BBC$, or $ABB,ACC$, or $ABC,ABC$. The first three possibilities are excluded by lines 1, 15 and~3. In the last one $A$, with the neighbours $B,C$, blocks with $y$, whose neighbours are $x,z$: $A$ prefers $x,z$ to $B,C$, and $y$ prefers $B,C$ to $x,z$.
+\end{proof}
+
+\begin{table}[t]
+\centering\small
+\renewcommand{\arraystretch}{1.08}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{rcccl@{\hskip 16pt}rcccl}
+\hline
+no.&type&$i$&$j$&$Q$&no.&type&$i$&$j$&$Q$\\
+\hline
+1&$BCC$&$B$&$y$&$AA,AB,Ax,Az,Bx,Bz,xz$&
+11&$Ayz$&$y$&$A$&$BC,CC,Cx$\\
+2&$BCy$&$B$&$x$&$AA,AB,AC,Az,BC,Bz,Cz$&
+12&$Cxz$&$z$&$y$&$AB,BB$\\
+3&$ABB$&$A$&$C$&$AC,Ax,Ay,Az,Cx,Cy,Cz,xy,xz,yz$&
+13&$ABy$&$y$&$B$&$Cx,Cz,xz$\\
+4&$ACy$&$C$&$A$&$BC,Bx,Bz,Cx,Cz,xz$&
+14&$BBx$&$x$&$C$&$Cy,yz$\\
+5&$CCz$&$z$&$y$&$AA,AB,BB,Bx$&
+15&$AAC$&$C$&$B$&$BC,Bz$\\
+6&$Bxy$&$B$&$z$&$AB,AC,BC$&
+16&$Cxy$&$C$&$z$&$AA,AB,BC$\\
+7&$AAy$&$y$&$B$&$BC,Bz,Cx,Cz$&
+17&$BBy$&$B$&$x$&$AC,Az$\\
+8&$CCx$&$C$&$y$&$AB,BB,Bz$&
+18&$AAx$&$x$&$B$&$BC,Bz$\\
+9&$Byz$&$B$&$x$&$AB,AC,BC$&
+19&$Cyz$&$C$&$x$&$AB,BC$\\
+10&$Axy$&$y$&$A$&$BC,CC,Cz$&
+20&$CCy$&$C$&$x$&$AB,Bz$\\
+\hline
+\end{tabular}
+\caption{The excluded types of triangles. In a partition with a triangle of the given type, and of no type in an earlier line, the member $i$ of the triangle blocks with $j$, whose neighbours are $Q$. For line 14 see the text.}\label{tab:twenty}
+\end{table}
+
+To pass to more triangles, we add agents who prefer each other to the nine agents above, and who are disliked by them. Let $S$ be the set of the nine agents, let $m=3(k-3)$, and let $U=\{u_1,\dots,u_m\}$ be disjoint from $S$. Every agent of $S$ ranks the agents of $S$ as in \eqref{eq:nine} and after them $u_m,u_{m-1},\dots,u_1$, in this order. Every agent of $U$ ranks the other agents of $U$ in the order $u_1,u_2,\dots,u_m$ and after them the agents of $S$ in the order
+\begin{equation}\label{eq:L}
+z,\ x,\ B,\ B',\ C,\ C',\ A,\ A',\ y.
+\end{equation}
+The pairs $u_1u_2,u_3u_4,\dots$, then $AA'$, $BB'$, $CC'$, $xy$, and, if $m$ is odd, $u_mz$, show that this is an IMB profile on $3k$ agents.
+
+\begin{lemma}\label{lem:L}
+Let three pairwise disjoint pairs of agents of $S$ be given. Then two of them can be named $X$ and $Y=\{r,s\}$ in such a way that $X$ contains an agent $p$ with $p\succ_r s$ that comes after $s$ in \eqref{eq:L}.
+\end{lemma}
+\begin{proof}
+Let us write $p:(r,s)$ if $p\succ_r s$ and $p$ comes after $s$ in \eqref{eq:L}. Twins of the same name are not distinguished in this notation. From \eqref{eq:nine} and \eqref{eq:L} we read off
+\[
+\begin{array}{ll}
+A:(A,s),(B,s)\ \text{ for }s\in\{x,z,B,C\},\qquad& A,B:(C,x),\\
+C:(x,z),(x,B),(y,x),(y,z),(y,B),& y:(A,B),(A,C),\\
+y:(x,s),(z,s)\ \text{ for all }s\ne y.
+\end{array}
+\]
+We have to find $p:(r,s)$ with $p$ in one of the pairs and $\{r,s\}$ equal to another one. Suppose that there is none.
+
+\emph{Neither $y$ nor an $A$ is in a pair.} Then the pairs consist of $B,B',C,C',x,z$. If $x$ is paired with a $C$, this contradicts $B:(C,x)$. If it is paired with $z$ or a $B$, this contradicts $C:(x,z)$ or $C:(x,B)$.
+
+\emph{The agent $y$ is in no pair, and an $A$ is in one of them.} By $A:(A,s)$ and $A:(B,s)$ the other two pairs contain no $A$ and no $B$. So they consist of $C,C',x,z$. They are not $\{C,x\},\{C',z\}$, up to the names of the twins, because of $A:(C,x)$, and not $\{C,C'\},\{x,z\}$, because of $C:(x,z)$.
+
+\emph{The agent $y$ is in one of the pairs}, say in $\{y,w\}$. Because of the relations for $y$, the other two pairs contain neither $x$ nor $z$, and they are not of the types $AB$, $AC$. If one of them contains a $B$, it is of the type $BB$ or $BC$, and by $A:(B,s)$ no other pair contains an $A$. So these two pairs consist of $B,B',C,C'$, and $w\in\{x,z\}$. If neither contains a $B$, they are $AA'$ and $CC'$, and $w\in\{x,z,B,B'\}$. Both contradict $C:(y,w)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:B}]
+Let $k\ge3$, and suppose that the profile on $S\cup U$ has an RS-stable partition into $k$ triangles. Call a triangle \emph{mixed} if it meets both $S$ and $U$. It has type~1 if it contains one agent of $U$, and type~2 if it contains two.
+
+There are no two triangles $\{u,u',s\}$ and $\{v,v',s'\}$ of type~2, where $s,s'\in S$. Otherwise name them so that $u'$ has the largest index among $u,u',v,v'$. Then $u$ and $s'$ block: $u$ gets $v,v'$ for $u',s$, and both new neighbours are better than both old ones; $s'$ gets $u',s$ for $v,v'$, where $s$ is in $S$ and $u'$ is the best of the four agents of $U$ for $s'$.
+
+There are no triangles $\{u,u',s\}$ of type~2 and $\{v,r,r'\}$ of type~1. Otherwise $v$ and $s$ block, since $v$ gets $u,u'$ for $r,r'$ and $s$ gets $r,r'$ for $u,u'$.
+
+The number of agents of $U$ in mixed triangles is divisible by three, because $m$ is. So there is no triangle of type~2, and the number of triangles of type~1 is divisible by three. Each of them contains two of the nine agents of $S$. So this number is $0$ or $3$.
+
+If it is $3$, let $X=\{p,p_1\}$ and $Y=\{r,s\}$ be the pairs of Lemma~\ref{lem:L} for the three disjoint pairs of agents of $S$ in these triangles, and let $u$ and $v$ be the agents of $U$ with $u+X$ and $v+Y$ in the partition. Then $u$ and $r$ block. Indeed, $u$ gets $v,s$ for $p,p_1$, where $v$ is better than both old neighbours, and $s$ is better than $p$ and hence better than the worse one of them. The agent $r$ gets $p,p_1$ for $v,s$, where the better one of $p,p_1$ is better than $s$, and both are better than $v$.
+
+If it is $0$, then $S$ is partitioned into three triangles, and Proposition~\ref{prop:nineRS} gives a block.
+
+A list for which RS-stability can fail has at least three odd cliques of size at least three, by Theorem~\ref{thm:A}(a). So it has at least nine agents.
+\end{proof}
+
+\subsection{Existence by multiplicities}\label{sec:mult}
+
+\begin{proof}[Proof of Theorem~\ref{thm:C}]
+Only cliques of equal size block, so it suffices that no two cliques of the same \emph{class} block, where the class of a size $s$ consists of the $m_s$ cliques of size $s$. We shall even achieve this under the best-only rule, inside each class. The pairs are given out to the sizes in the pair order, first to the even sizes, then to the odd sizes $s\ge3$ with $m_s=2$, then to $c_1,\dots,c_r$. The agents that are left form a \emph{pool}. Then the cliques are filled in the reverse order, $c_r$ first. Each size uses the pairs that were given to it and takes further agents from the pool. All agents in the pool will be later than these pairs.
+
+\emph{Critical sizes $s=c_j$.} Write $m=m_s$. The size $c_r$ gets $\frac12(m(s+1)-2)$ pairs. For $j<r$ the size $c_j$ gets one pair less, takes two agents from the pool, and treats them as a last pair. In both cases we have an IMB profile on $ms+m-2$ agents. By Theorem~\ref{thm:A}(a) it has a best-only-stable partition into $m$ cliques of size $s$ and $m-2$ singletons. The $m-2=d_s$ single agents are put into the pool. They are later than the pairs of all sizes that are filled afterwards.
+
+\emph{Odd sizes $s=2k+1\ge3$ with $m_s=2$.} The size gets $k+1$ pairs and takes $2s-2(k+1)=s-1$ agents from the pool. By Lemma~\ref{lem:two} these $2s$ agents can be split without a block.
+
+\emph{Even sizes.} The size gets $(m_s-1)s/2$ pairs. They fill all cliques of size $s$ but one, one after the other, and the last clique takes $s$ agents from the pool. By Lemma~\ref{lem:early} there is no block.
+
+\emph{Odd sizes $s\ge3$ with $m_s=1$, and singletons.} They get no pairs, and all their seats are filled from the pool.
+
+It remains to check that there are enough pairs and that the pool is never exhausted. The sizes that are not critical take exactly $h$ agents from the pool, by \eqref{eq:h}. The size $c_j$ adds $d_{c_j}$ agents and takes two before if $j<r$. Let $L$ be $n$ minus twice the number of pairs given out. Counting the seats we get $L=h$ if $r=0$, and $L=h+2(r-1)-(d_{c_1}+\dots+d_{c_r})$ if $r\ge1$. By \eqref{eq:crit} for $j=r$ we have $L\ge0$. So there are enough pairs, and the pool consists of $L$ agents at the beginning. Before $c_j$ with $j<r$ takes its two agents, the pool has
+\[
+L+\sum_{i>j}d_{c_i}-2(r-1-j)=h+2j-\sum_{i\le j}d_{c_i}\ \ge\ 2
+\]
+agents, by \eqref{eq:crit}. After $c_1$ was filled, $h$ agents are left for the other sizes. This proves the first statement.
+
+For (a) we have $r=0$, and for (b) $r=1$. In (c) all numbers $d_{c_j}$ are $1$, and \eqref{eq:crit} reads $j\le h+2(j-1)$. This holds for all $j\ge1$ if $h\ge1$, that is, if some clique has a size that is not critical.
+\end{proof}
+
+\subsection{Three equal cliques}\label{sec:three}
+
+Theorem~\ref{thm:C} leaves open whether three cliques of the same odd size $s\ge5$ can fail. We show that a failing profile has a long cycle of favourites. For two sets $N,O$ of the same size we write $N>_xO$ if $x$ prefers $N$ to $O$ under RS.
+
+\begin{lemma}\label{lem:R}
+Let $Z$ be a set of $2s$ agents, $s\ge3$, with arbitrary strict rankings. Let $S\subseteq Z$ be closed in $Z$ with $|S|=s-1$, and let $R=Z\setminus S$. If for no $y\in R$ the partition into $S+y$ and $R-y$ is RS-stable, then the favourite map $f_Z$ maps $R$ onto $R$, as a permutation all of whose cycles have length at least three.
+\end{lemma}
+\begin{proof}
+In the partition into $S+y$ and $R-y$ the members of $S$ sit with their favourites and never gain. So a block is a swap of $y$ with some $w\in R-y$. Choose one and put $g(y)=w$. Then
+\begin{equation}\label{eq:R}
+R\setminus\{y,w\}>_yS\qquad\text{and}\qquad S>_wR\setminus\{y,w\}.
+\end{equation}
+Let $y'=g(y)$ and $y''=g(y')$, and let $T=R-y'$. By \eqref{eq:R} for $y$ we have $S>_{y'}T-y$, and by \eqref{eq:R} for $y'$ we have $T-y''>_{y'}S$. So $y''\ne y$. Let $t$ be the best member of $T$ for $y'$. By the second relation $t$ is better for $y'$ than all of $S$, so $f_Z(y')=t$. If $y\ne t$, then $t\in T-y$, and by the first relation some member of $S$ is better than $t$, a contradiction. Hence $f_Z(y')=y$.
+
+We have proved $f_Z(g(y))=y$ for all $y\in R$. So $g$ is injective, hence a permutation of the finite set $R$, and $f_Z$ is its inverse on $R$. A cycle has length at least two since $g(y)\ne y$, and it does not have length two since $y''\ne y$.
+\end{proof}
+
+\begin{theorem}\label{thm:three}
+Let $s=2k+1\ge3$, and let an IMB profile on $3s$ agents have no RS-stable partition into three cliques of size $s$. Then there is an arrow. Moreover, let $T$ be a union of $k$ pairs that is closed in the set of all agents, and let $v\notin T$ be an agent whose favourite is in $T$. Then $v$ has a partner $x$, and $x$ lies on a cycle of length at least $s+1$ of the favourite map of the $2s$ agents outside $T+v$.
+\end{theorem}
+
+Such $T$ and $v$ exist by Lemma~\ref{lem:cut}, applied to all pairs of the profile, because there is an arrow and $\ell$ is not the favourite of a member of a pair.
+
+\begin{proof}
+Without an arrow all pairs are mutual favourites, and Proposition~\ref{prop:mutual} gives a stable partition. So there is an arrow. Let $T$ and $v$ be as described, and let $Z$ be the set of the $2s$ agents outside $T+v$. The members of $T+v$ sit with their favourites and never gain. So no partition of $Z$ into two cliques of size $s$ is stable. In particular no subset of $Z$ with exactly $s$ agents is closed in $Z$, since its members would never gain.
+
+If $v$ has a partner, call it $x$. All agents of $Z$ other than $x$ and $\ell$ have their partner in $Z$. A cycle of $f_Z$ that avoids $x$ also avoids $\ell$, since only $x$ can have $\ell$ as its favourite in $Z$. Along such a cycle the pairs never become later, so it consists of the two agents of one pair. Hence all cycles of $f_Z$ have length two, except perhaps one through $x$.
+
+Suppose that $v$ has no partner, or that $x$ lies on no cycle of length at least $s+1$. Let $K$ be a smallest closed subset of $Z$ with at least $s+1$ agents; $Z$ itself is closed. If some $u\in K$ were not the favourite of a member of $K$, then $K-u$ would be closed. It would have at least $s$ agents, hence at least $s+1$, contrary to the choice of $K$. So $f_Z$ permutes $K$. As $|K|\ge s+1$, not all of $K$ is a cycle through $x$, and $K$ contains a cycle $\{c,c'\}$ of length two. The set $S=K\setminus\{c,c'\}$ is closed and has at least $s-1$ agents. It does not have exactly $s$, and it does not have more by the choice of $K$. So $|S|=s-1$. By Lemma~\ref{lem:R} the map $f_Z$ permutes $Z\setminus S$ with cycles of length at least three. But $Z\setminus S$ contains $c$ and $c'$, a contradiction.
+\end{proof}
+
+\begin{corollary}\label{cor:path}
+Let $s=2k+1\ge3$. If no directed path of arrows passes through $k+2$ pairs of an IMB profile on $3s$ agents, then the profile has an RS-stable partition into three cliques of size $s$.
+\end{corollary}
+\begin{proof}
+Suppose that it has none. Take $T$, $v$, $x$ and the cycle of Theorem~\ref{thm:three}. Let its agents be $x=c_0,c_1,\dots,c_{r-1}$ with $f_Z(c_i)=c_{i-1}$ for $i\ge1$ and $r\ge2k+2$. If $\ell$ is on the cycle, then $\ell=c_{r-1}$, since only $x$ can have $\ell$ as its favourite. So $c_1,\dots,c_{r-2}$ are at least $2k$ members of pairs, and these are at least $k$ different pairs, all different from $\{v,x\}$. For $i\ge2$ the agent $c_{i-1}$ is the partner of $c_i$, or it belongs to an earlier pair and $c_i$ prefers it to its partner. The agent $c_1$ prefers $x$ to its partner. So there is a directed path of arrows through at least $k$ pairs that ends in $\{v,x\}$. The favourite of $v$ is in $T$, so there is one more arrow, from $\{v,x\}$ to a pair of $T$. The path passes through at least $k+2$ pairs.
+\end{proof}
+
+For $s=3$ and the profile \eqref{eq:nine} the path from $xy$ through $CC'$ and $BB'$ to $AA'$ has four pairs.
+
+\subsection{Three triangles beside other sizes}
+
+\begin{proposition}[by computer]\label{prop:pool}
+In every IMB profile with seven pairs one can choose four of the first six pairs and one member of the last pair in such a way that these nine agents have an RS-stable partition into three triangles.
+\end{proposition}
+
+The corresponding statement for six pairs, with four of the first five pairs, is false.
+
+\begin{proposition}\label{prop:mixed}
+Let $c_2,\dots,c_r\ge5$, $r\ge2$, be distinct odd sizes. If for each $j$ three cliques of size $c_j$ always have an RS-stable partition, then so has the list that contains the sizes $3,c_2,\dots,c_r$ three times each.
+\end{proposition}
+\begin{proof}
+The profile has at least $9+15=24$ agents, so there are at least twelve pairs. Apply Proposition~\ref{prop:pool} to the first six pairs and the last pair. The nine chosen agents form the three triangles. The other agents are whole pairs, one member of the last pair, and $\ell$ if $n$ is odd. Now consider the classes of $c_2,\dots,c_r$. The number $3c_j$ is odd, so the class of $c_j$ needs $(3c_j-1)/2$ whole pairs and one single agent. We give out whole pairs in the pair order. The single agents are the remaining member of the last pair, the agent $\ell$ if $n$ is odd, and the members of the last pairs of the profile that were not given out. So in each class the single agent is later than all pairs. Each class therefore carries an IMB profile on $3c_j$ agents and has a stable partition by assumption. Cliques of different classes do not block.
+\end{proof}
+
+\section{The rule FG}\label{sec:FG}
+
+In this section gains, blocks and stability refer to FG: an agent gains if every new neighbour is better than every old one. Two facts will be used all the time. \emph{An agent that sits with its partner gains from no set that contains an agent of a later pair or $\ell$.} The second one is Lemma~\ref{lem:closed}(b): \emph{a member of a clique $C\subseteq R$ that is closed in the union of pairs $R$ gains from no set that contains a member of $R$ or $\ell$.}
+
+\begin{lemma}\label{lem:onepair}
+Let a set $Z$ of agents be split into cliques $Y_1,\dots,Y_m$ of size at least three and singletons. Suppose that $Z$ contains a union $R$ of pairs that are mutually favourite in $R$, that each $Y_i$ contains one of these pairs as its core, and that the other agents of $Y_1\cup\dots\cup Y_m$ have chosen serially. Then no two of the cliques $Y_i$ block.
+\end{lemma}
+\begin{proof}
+A member of a core sits with its favourite of $R$. By a swap with a member of another $Y_j$ it is offered at least one member of the core of $Y_j$, which belongs to $R$. So it does not gain. Two choosers do not block, by Lemma~\ref{lem:serial}(b).
+\end{proof}
+
+\subsection{Triangles are the only obstacle}
+
+\begin{proof}[Proof of Theorem~\ref{thm:D}]
+Fill the cliques of size two with the first pairs. While $t>p$, seat the last agent of the order alone; if it is a member of a pair, its partner becomes the new last agent. This keeps \eqref{eq:D} true, and we may assume $t\le p$. Let $R$ be the union of the remaining pairs, and let $W=\{\ell\}$ if there is a last agent and $W=\emptyset$ otherwise. Put $\varepsilon=|W|$.
+
+\emph{Cuts.} As long as there are triangles left to fill and not all pairs of $R$ are mutually favourite in $R$, cut a triangle $C$ from $R$ by Lemma~\ref{lem:cut} with $k=1$. Its exile is seated alone if a singleton is free, and otherwise it joins $W$.
+
+We check the numbers. Consider a moment at which $p'$ triangles are left, and let $M$ be the number of pairs in $R$. At the beginning $R\cup W$ had $3p+\sum s_i+t$ agents, and every cut has removed four agents from $R$. So by \eqref{eq:D}
+\[
+2M=3p+\sum s_i+t-\varepsilon-4(p-p')\ \ge\ 4p'+4r-\varepsilon ,
+\]
+hence $M\ge2p'+2r$. In particular Lemma~\ref{lem:cut} is applicable as long as $p'\ge1$.
+
+A triangle $C$ that was cut from $R=R_C$ blocks with no clique that is filled later, if each such clique contains two members of $R_C$: then by every swap a member of $C$ is offered a member of $R_C$. This will be the case below, since every clique filled later contains a pair of $R_C$.
+
+\emph{Case 1: at some moment $p'\ge1$ and all pairs of $R$ are mutually favourite in $R$.} Give one pair of $R$ as a core to each of the $p'+r$ cliques of size at least three that are left. The other agents of $R\cup W$ fill the remaining seats of these cliques by serial choice, and the rest is seated alone. By Lemma~\ref{lem:onepair} these cliques do not block.
+
+\emph{Case 2: all triangles were cut.} Then no singleton is left, as $t\le p$. Let $P_1,\dots,P_r$ be the first $r$ pairs of $R$, and let $L_1,\dots,L_r$ be the last $r$ pairs of $R$, both in the pair order. These are $2r$ different pairs. The clique $Y_i$ of size $s_i$ gets the core $P_i$. All other agents of $R\cup W$ except those of $L_1,\dots,L_r$, in number $\sum(s_i-4)$, choose serially, where $s_i-4$ seats of $Y_i$ are open to them. Lemma~\ref{lem:serial} and its proof apply with these open seats as the free seats. Now order the cliques by the time at which these $s_i-4$ seats became full, with the cliques of size four first, in any order. The $j$-th clique in this order gets the pair $L_j$. Let $Q_i$ be the late pair that $Y_i$ gets. So if $Y_i$ was full before $Y_j$, then $Q_i$ is earlier than $Q_j$.
+
+Consider a swap between $Y_i$ and $Y_j$. A member of $P_i$ is offered at least one member of $Q_j$, which is a later pair, so it does not gain. By a swap of a member of $Q_i$ with a member of $Q_j$, where $Q_i$ is earlier, the first is offered the other member of $Q_j$ and does not gain. Two choosers do not block, by Lemma~\ref{lem:serial}(b). There remains a swap of $z\in Q_i$ with a chooser $u\in Y_j$. If $Y_i$ had a free seat when $u$ chose, then $u$, who is offered a set that contains $P_i$, does not gain by Lemma~\ref{lem:serial}(a). Otherwise $Y_i$ was full before $Y_j$. Then $Q_j$ is later than $Q_i$, and $z$, who is offered a set that contains $Q_j$, does not gain. So the partition is stable.
+\end{proof}
+
+\subsection{Profiles without strong arrows}
+
+\begin{theorem}\label{thm:strong}
+Let a list have $c$ cliques of size at least three. Fill the cliques of size two with the first pairs. If among the next $c$ pairs no agent prefers both members of another of these pairs to its partner, then the IMB profile has an FG-stable partition for the list. In particular every IMB profile without strong arrows has an FG-stable partition for every list.
+\end{theorem}
+\begin{proof}
+Let $D_1,\dots,D_c$ be the next $c$ pairs. They exist, since at least $3c$ agents remain. Give $D_i$ as a core to the $i$-th clique $Y_i$ of size at least three. The other agents are later than all cores. They fill the cliques $Y_i$ by serial choice, and the rest are single. By Lemma~\ref{lem:early} the cliques of size two do not block. Two choosers do not block, by Lemma~\ref{lem:serial}(b). Let $x\in D_i$ and $y\in Y_j$, $j\ne i$. If $Y_j-y$ contains an agent later than all cores, then $x$ does not gain, since it sits with its partner. The clique $Y_j$ consists of $D_j$ and at least one later agent. So otherwise $Y_j=D_j+y$, and $x$ is offered $D_j$. It gains only if it prefers both members of $D_j$ to its partner, which is excluded.
+\end{proof}
+
+\subsection{Arbitrary rankings}\label{sec:arb}
+
+We drop the IMB condition in this subsection.
+
+\begin{proposition}\label{prop:count}
+For $a,b\ge2$ let $\Pi(a,b)=\min(a,b)\,(a+b)\big/\binom{a+b}{a}$. If $a_1,\dots,a_m\ge2$ and $\sum_{i<j}\Pi(a_i,a_j)<1$, then every profile of strict rankings of $a_1+\dots+a_m$ agents has an FG-stable partition into cliques of sizes $a_1,\dots,a_m$.
+\end{proposition}
+\begin{proof}
+First let $a+b$ agents be split at random into sets $A$ and $B$ of sizes $a$ and $b$. An agent $x\in A$ gains by a swap with some member of $B$ if and only if at least $b-1$ members of $B$ are better for $x$ than all of $A-x$, that is, if the $b-1$ best of the other $a+b-1$ agents are all in $B$. Given $x\in A$, the set $B$ is a random $b$-subset of these agents, and the probability is $a/\binom{a+b-1}{b}$. So the expected number of members of $A$ that can gain is $a^2/\binom{a+b-1}{b}=a(a+b)/\binom{a+b}{a}$, and for $B$ it is $b(a+b)/\binom{a+b}{a}$. If $A$ and $B$ block, there is such an agent in each of them. So the probability of a block is at most $\Pi(a,b)$.
+
+Now take a random partition into cliques of sizes $a_1,\dots,a_m$. Given the union of two of the cliques, it is split at random. So the expected number of pairs of cliques that block is less than $1$.
+\end{proof}
+
+Since $\Pi(3,3)=9/10$, six agents always have an FG-stable partition into two triangles. For additive utilities this is false, by the example of \cite{MS}, whose utilities have ties; small changes make them positive and different. The assumption of Proposition~\ref{prop:count} cannot be weakened to $\sum\Pi(a_i,a_j)\le1$.
+
+\begin{example}\label{ex:32}
+We have $\Pi(3,2)=1$. Let five agents have the rankings, best first,
+\[
+0:2\,1\,3\,4\qquad 1:4\,3\,2\,0\qquad 2:1\,4\,0\,3\qquad 3:0\,2\,4\,1\qquad 4:3\,0\,1\,2 .
+\]
+There are ten partitions into a triangle and a clique of size two. Each of them has a block, namely
+\[
+\begin{array}{l@{\;:\;}l@{\qquad}l@{\;:\;}l@{\qquad}l@{\;:\;}l@{\qquad}l@{\;:\;}l@{\qquad}l@{\;:\;}l}
+012|34&1,3&013|24&0,4&014|23&4,2&023|14&2,4&024|13&2,3\\
+034|12&0,1&234|01&3,1&134|02&3,2&124|03&4,0&123|04&1,0.
+\end{array}
+\]
+\end{example}
+
+\begin{proposition}[by computer]\label{prop:nine}
+Nine agents with arbitrary strict rankings always have an FG-stable partition into three triangles.
+\end{proposition}
+
+The computation is prepared by the following observation, which will be used again. Call a triple $C$ of agents of a set $Z$ \emph{$2$-closed} if each member of $C$ has one of its two favourites in $Z$ as a neighbour in $C$. If $C$ is a clique of a partition of $Z$ into triangles, then for $x\in C$ at most one agent is better than the best neighbour of $x$, while every swap offers two agents. So $C$ blocks with no other triangle.
+
+\begin{proof}[Reduction for Proposition~\ref{prop:nine}]
+If there is a $2$-closed triple, take it as a triangle and split the other six agents by Proposition~\ref{prop:count}. Otherwise consider the digraph on the nine agents with arrows from each agent to its two favourites. It has no $2$-closed triple, that is, no directed cycle of length three, and no two agents joined by arrows in both directions such that a third agent has an arrow to one of them. For each such digraph it is decided by computer that there are no rankings with these favourites for which all $280$ partitions into three triangles have a block. See Section~\ref{sec:comp}.
+\end{proof}
+
+With enough singletons there is always a stable partition, for all sizes.
+
+\begin{theorem}\label{thm:ramsey}
+Let $s_1,\dots,s_r\ge2$. There is a number $N$ such that for all $n\ge N$ every profile of strict rankings of $n$ agents has an FG-stable partition into cliques of sizes $s_1,\dots,s_r$ and singletons.
+\end{theorem}
+\begin{proof}
+Let $m=s_1+\dots+s_r$. For $m=2$ there is nothing to prove. Let $m\ge3$, and number the agents. Colour a triple $a<b<c$ of agents by the answers to three questions: does $a$ prefer $b$ to $c$, does $b$ prefer $c$ to $a$, does $c$ prefer $b$ to $a$? By Ramsey's theorem for triples and eight colours, if $n$ is large, there are $m$ agents all of whose triples have the same colour. We seat them in the $r$ cliques and all other agents alone. Then only the rankings of the $m$ agents among each other matter. Rename them $1,\dots,m$ in increasing order. By the second answer, either each agent prefers all larger agents to all smaller ones, or each agent does the reverse. The first and the third answer say whether the larger agents, and the smaller agents, are ranked in increasing or in decreasing order. If the numbering is reversed, the first and the third answer are exchanged and the second one is reversed. So we may assume that each agent prefers all larger agents to all smaller ones. There are three cases for the ranking of $x$.
+
+(1) $x+1,\dots,m,x-1,\dots,1$. Let the cliques be consecutive intervals. An agent that is not the last one of its interval has its favourite $x+1$ as a neighbour and does not gain. Let $z$ and $u$ be the last agents of two intervals $I$ and $J$, $I$ before $J$. By their swap $u$ is offered agents of $I$, and it prefers its neighbour $u-1$ to all of them.
+
+(2) $x+1,\dots,m,1,\dots,x-1$. Put the agents on a circle in their natural order. Each agent ranks the others in the order in which they follow it on the circle. If $x\in A$ and $y\in B$ block, then after $x$ all of $B-y$ comes before all of $A-x$, and after $y$ all of $A-x$ comes before all of $B-y$. So the order on the circle is $x$, $B-y$, $y$, $A-x$, and $A$ and $B$ lie on disjoint arcs. We put $i$ and $r+i$ into the $i$-th clique, for $i=1,\dots,r$, and fill the other seats in any way. For $i<j$ the agents $i,j,r+i,r+j$ belong alternately to the $i$-th and to the $j$-th clique. So these cliques do not lie on disjoint arcs, and there is no block.
+
+(3) $m,m-1,\dots,x+1$, and then the agents $1,\dots,x-1$ in increasing or in decreasing order. The favourite of $m$ is $1$ or $m-1$, and the favourite of all others is $m$. Let the first clique contain $m$, the favourite of $m$, and any $s_1-2$ further agents. Its members sit with their favourites and never gain. The remaining agents have rankings of the same form, and we continue with them.
+\end{proof}
+
+Example~\ref{ex:32} shows that the partition need not exist for the sizes $3,2$ without singletons. One may hope to find stable partitions by performing blocking swaps until there is none. This does not work in general.
+
+\begin{proposition}\label{prop:cycle}
+Let six agents have the rankings, best first,
+\[
+\begin{array}{lll}
+0:1\,3\,5\,4\,2\qquad&1:3\,5\,0\,4\,2\qquad&2:5\,0\,1\,4\,3\\
+3:2\,4\,0\,1\,5&4:0\,2\,1\,5\,3&5:3\,2\,4\,1\,0 .
+\end{array}
+\]
+Of the ten partitions into two triangles six are FG-stable. Each of the other four has exactly one block. The corresponding swaps lead three of them around in a cycle, and lead from the fourth into this cycle. So no FG-stable partition can be reached by blocking swaps from any of these four.
+\end{proposition}
+\begin{proof}
+The swaps are shown in Figure~\ref{fig:cycle}. That there are no others is found by checking the nine swaps of each of the ten partitions.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=stealth,every node/.style={font=\small}]
+\node[draw,rounded corners=4pt] (a) at (0,0) {$012\,|\,345$};
+\node[draw,rounded corners=4pt] (b) at (4,0) {$024\,|\,135$};
+\node[draw,rounded corners=4pt] (c) at (2,-1.6) {$015\,|\,234$};
+\node[draw,rounded corners=4pt] (d) at (-1.6,-1.6) {$035\,|\,124$};
+\draw[->] (a) -- node[above] {$1\leftrightarrow4$} (b);
+\draw[->] (b) -- node[right] {\ $0\leftrightarrow3$} (c);
+\draw[->] (c) -- node[left] {$5\leftrightarrow2$\ } (a);
+\draw[->] (d) -- node[below] {$3\leftrightarrow1$} (c);
+\foreach \x/\y/\t in {7/0/{013\,|\,245}, 7/-0.8/{014\,|\,235}, 7/-1.6/{023\,|\,145}, 9.4/0/{025\,|\,134}, 9.4/-0.8/{034\,|\,125}, 9.4/-1.6/{045\,|\,123}} \node[draw,rounded corners=4pt,fill=gray!12] at (\x,\y) {$\t$};
+\end{tikzpicture}
+\caption{The blocking swaps of Proposition~\ref{prop:cycle}. Shaded partitions are stable.}\label{fig:cycle}
+\end{figure}
+
+\subsection{At most six more odd cliques than singletons}\label{sec:six}
+
+We return to IMB profiles and prove Theorem~\ref{thm:E}. Most odd cliques are cut off, and a set $G$ of a few remaining ones is filled at the end.
+
+\begin{lemma}\label{lem:down}
+Let a list have $q$ odd cliques of size at least three and $t$ singletons. Let $G$ be a set of $g\ge1$ of these odd cliques, and let $N$ be the sum of their sizes. Put $e=\max(0,q-g-1-t)$, and assume
+\begin{equation}\label{eq:e}
+e\le\sum_{A\in G}(|A|-2).
+\end{equation}
+Consider an IMB profile. Suppose that every set of $N$ agents that consists of whole pairs, of at most $e+1$ further members of pairs, and possibly of $\ell$ has the following property: for each choice of $e$ marked agents in it there is an FG-stable partition of the set into the cliques of $G$ in which no clique $A$ contains $|A|-1$ or more marked agents. Then the profile has an FG-stable partition for the list.
+\end{lemma}
+\begin{proof}
+Fill the even cliques with the first pairs. Let $c=q-g$ be the number of odd cliques outside $G$. While $t>c$, seat the last agent alone, as in the proof of Theorem~\ref{thm:D}; this does not change $e=0$. If the new last agent is a member of a pair of the given profile, it is the one further member of a pair that the hypothesis allows: then $t=c$ at the end, and every exile will be seated alone. So let $t\le c$. Let $R$ be the union of the remaining pairs, and let $W$ be $\{\ell\}$ or empty.
+
+\emph{Cuts.} Treat the $c$ cliques outside $G$ one after the other. If not all pairs of $R$ are mutually favourite in $R$, cut a clique of the required size $2k+1$ from $R$. The exile is seated alone if a singleton is free, and otherwise joins $W$. We check that $R$ consists of more than $k$ pairs. Before the cut let $M$ be the number of pairs in $R$, let $\varepsilon\le1$ indicate whether $\ell\in W$, and let $m\ge g+1$ be the number of odd cliques that are not yet filled, including those of $G$. Each of the $q-m$ cuts made before has removed a clique and its exile from $R$. So $2M+\varepsilon$ is the number of seats in the unfilled odd cliques plus $t-(q-m)$. By \eqref{eq:e} the cliques of $G$ have together at least $2g+e\ge g+q-1-t$ seats. Hence
+\[
+2M+\varepsilon\ \ge\ 2k+1+3(m-1-g)+(g+q-1-t)+t-(q-m)\ =\ 2k+4m-2g-3\ \ge\ 2k+2m-1 ,
+\]
+and $M\ge k+m-1$. In particular $M>k$ and $M\ge m$.
+
+A cut clique $C$, cut from $R=R_C$, does not block with a clique that contains a pair of $R_C$, by Lemma~\ref{lem:closed}(b). So it blocks with no clique that is cut later.
+
+If before some cut all pairs of $R$ are mutually favourite in $R$, give one pair of $R$ as a core to each of the $m$ unfilled odd cliques, let the other agents choose serially, and seat the rest alone. By Lemma~\ref{lem:onepair} the partition is stable.
+
+Otherwise all $c$ cuts are made. As $t\le c$, no singleton is left, and exactly $N$ agents remain, namely $R\cup W$. Besides whole pairs and possibly $\ell$ there are $c-t\le e+1$ exiles among them. Mark those exiles that were in $W$ before the last cut, at most $\max(0,c-1-t)=e$ in number, and further agents until $e$ are marked. Take the partition that exists by assumption. We have to show that a cut clique $C$ does not block with a clique $A\in G$. Suppose that $x\in C$ gains from $A-y$. By Lemma~\ref{lem:closed}(b), $A-y$ contains no member of $R_C$ and not $\ell$. So $A-y$ consists of exiles of cuts that were made before $C$. All these are marked, and $A$ contains at least $|A|-1$ marked agents, a contradiction.
+\end{proof}
+
+\begin{proposition}[by computer]\label{prop:twelve}
+Let the rankings of twelve agents be such that ten of them, with their rankings of each other, form an IMB profile with five pairs. Then the twelve agents have an FG-stable partition into four triangles.
+\end{proposition}
+\begin{proof}[Reduction]
+Let $R$ be the set of the ten agents in the five pairs, and let $w_1,w_2$ be the other two agents. Nothing is assumed about the rankings of $w_1,w_2$ and about their places in the rankings of the others. If all five pairs are mutually favourite in $R$, give one pair to each triangle, let four of the remaining agents choose serially, and use Lemma~\ref{lem:onepair}. Otherwise Lemma~\ref{lem:cut} with $k=1$ gives a pair $\{a,a'\}$ that is closed in $R$ and an agent $v$ of another pair with $f_R(v)\in\{a,a'\}$, say $f_R(v)=a$. The pair $\{a,a'\}$ can be moved to the first place of the pair order, since its members are each other's favourites in $R$.
+
+If the twelve agents have a $2$-closed triple, take it as a triangle, and split the other nine agents by Proposition~\ref{prop:nine}. So assume that there is none. In the triple $\{a,a',v\}$ the favourites in $R$ of the three members are $a'$, $a$ and $a$. Since the triple is not $2$-closed, one of its members, say $u$, has neither of its two favourites in the triple. Both are better for $u$ than its favourite in $R$. So the two favourites of $u$ are $w_1$ and $w_2$.
+
+Up to the names of the agents there are four possibilities for the place of the pair of $v$ in the pair order, and three for $u$. For each of them it is decided by computer that no rankings satisfy all these conditions and have a block in each of the $15400$ partitions into four triangles. See Section~\ref{sec:comp}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:E}]
+Let $p$ be the number of triangles and $r$ the number of odd cliques of size at least five, so $q=p+r\le t+6$. If \eqref{eq:D} holds, use Theorem~\ref{thm:D}. So assume that it fails. Each odd clique of size at least five contributes at least $1$ to the right-hand side, hence
+\begin{equation}\label{eq:fail}
+p\ge t+r+1 .
+\end{equation}
+
+\emph{Let $p\le2$.} Then $t+r\le1$ by \eqref{eq:fail}. If $q\le t+2$, use Theorem~\ref{thm:A}(a). Otherwise $p+r\ge t+3$, which leaves only $p=2$, $r=1$, $t=0$. Let $s\ge5$ be the size of the third odd clique. Apply Lemma~\ref{lem:down} with this clique as $G$. Here $g=1$ and $e=1\le s-2$. The only partition of $s$ agents into one clique has no block, and one marked agent is less than $s-1$. So the assumptions hold.
+
+\emph{Let $p\ge3$ and $q\le t+5$.} Apply Lemma~\ref{lem:down} with three triangles as $G$. Then $g=3$ and $e=\max(0,q-4-t)\le1$. No triangle contains two marked agents, and the stable partition exists by Proposition~\ref{prop:nine}.
+
+\emph{Let $p\ge3$ and $q=t+6$.} By \eqref{eq:fail}, $t+6=p+r\le p+(p-t-1)$, so $2p\ge2t+7$ and $p\ge4$. Apply Lemma~\ref{lem:down} with four triangles as $G$. Then $g=4$ and $e=1$, and again no triangle contains two marked agents. The number of agents outside the even cliques has the same parity as $q+t$, so it is even, and there is no last agent $\ell$. So a set as in the lemma has twelve agents, of which at most two, and an even number, are not in whole pairs. Hence it contains five whole pairs, and Proposition~\ref{prop:twelve} gives the partition.
+\end{proof}
+
+Theorem~\ref{thm:E} uses Propositions~\ref{prop:nine} and~\ref{prop:twelve} only for lists that violate \eqref{eq:D}. In all other cases the proof is by hand.
+
+\section{Random preferences}\label{sec:random}
+
+In this section stability refers to FG. We prove Theorem~\ref{thm:F}. The estimates hold for sufficiently large numbers of agents, and constants in $O(\cdot)$ are absolute in the proof of (a) and depend only on $T$ in the proof of (b).
+
+\subsection{Random agents at the end of the pair order}
+
+\begin{proof}[Proof of Theorem~\ref{thm:F}(a)]
+Let $Y_1,\dots,Y_q$ be the odd cliques of size at least three, $|Y_i|=2k_i+1$, and let $p$ be the number of triangles among them. If $p\le t+\sum_{k_i\ge2}(2k_i-3)$, a stable partition always exists by Theorem~\ref{thm:D}. So assume the contrary. Let $\nu =t+\sum_i(2k_i+1)$ be the number of agents outside the even cliques. Since $2k+1\le5(2k-3)$ for $k\ge2$, we get $\nu \le3p+5\bigl(t+\sum_{k_i\ge2}(2k_i-3)\bigr)\le8p$. So
+\begin{equation}\label{eq:nq}
+\nu/8\le q\le \nu/3 .
+\end{equation}
+
+\emph{Construction.} Fill the even cliques with the first pairs. The next $k_1+\dots+k_q$ pairs are distributed in any way so that $Y_i$ gets $k_i$ of them. Let $K_i$ be the set of these $2k_i$ agents. After these pairs there are exactly $q+t$ agents. Let $Z$ be the set of the $q$ chosen ones among them. The other $t$ are seated alone. Each agent of $Z$ will be added to one of the sets $K_i$.
+
+\emph{Model.} Let $\lambda=512\ln \nu$ and $\pi=\lambda/\nu$. For every $u\in Z$ take independent random numbers $U(u,v)$, $v\ne u$, uniform in $[0,1]$, conditioned on the event that $U(u,u')<U(u,v)$ for all agents $v$ later than the pair of $u$; for $u=\ell$ there is no condition. Let $u$ prefer smaller numbers. This is a uniformly random compatible ranking. The numbers $U(u,v)$ for agents $v$ of earlier pairs are independent and uniform, also given the other numbers. Given $U(u,u')$, the numbers $U(u,v)$ for later agents $v$ are independent, and each of them is at most $\pi$ with probability at most $\pi$. The rankings of different agents are independent.
+
+For $u,v\in Z$, $u\ne v$, write $u\to v$ if $v=u'$ or $U(u,v)\le\pi$. Call $u\in Z$ \emph{attached to} $i$ if $U(u,c)\le\pi$ for some $c\in K_i$. This has probability at least $\pi$ and at most $2k_i\pi$, and for different pairs $(u,i)$ these events are independent. Note that $\sum_i2k_i\le \nu$. Call a pair $(v,i)$ with $v\in Z$ \emph{bad} if $k_i=1$, $v$ is attached to $i$, and some $u\in Z-v$, a \emph{witness}, is attached to $i$ and satisfies $u\to v$.
+
+\emph{Exceptional events.} We show that each of the following events has probability $O(\lambda^6/\nu)$.
+
+($E_1$) \emph{Some $u\in Z$ and some $i$ with $k_i\ge2$ satisfy $U(u,c)\le\pi$ for at least $2k_i-1$ agents $c\in K_i$.} The probability is at most $\nu \sum_i2k_i\pi^{2k_i-1}\le \nu^2\pi^3=\lambda^3/\nu$.
+
+($E_2$) \emph{For some $u\ne v$ in $Z$ and some $i\ne j$, the agent $u$ is attached to $i$ and has $U(u,c)\le\pi$ for all $c\in K_j$, while $v$ is attached to $j$ and has $U(v,c)\le\pi$ for all $c\in K_i$.} The probability is at most $\nu^2\sum_{i,j}4k_ik_j\pi^{2+2k_i+2k_j}\le \nu^4\pi^6=\lambda^6/\nu^2$.
+
+($E_3$) \emph{Some $v\in Z$ belongs to two bad pairs $(v,i_1)$ and $(v,i_2)$.} We have $\sum_u\Pr(u\to v)\le1+\lambda$, where the $1$ stands for the partner of $v$. There are at most $\nu^3$ choices of $v,i_1,i_2$, and the two bad pairs have one common witness $u$ or two different ones. So the probability is at most $\nu^3(2\pi)^2\bigl[(1+\lambda)(2\pi)^2+((1+\lambda)2\pi)^2\bigr]=O(\lambda^6/\nu)$.
+
+($E_4$) \emph{Some $i$ belongs to three bad pairs.} Then $k_i=1$. Join two agents $u,v\in Z$ that are attached to $i$ by an edge if $u\to v$ or $v\to u$. If $(v,i)$ is bad, then $v$ is on an edge. So there are two different edges, and they are disjoint or have one common end. For partners $u,v$ we have $u\to v$. For other $u,v$, given the numbers $U(w,w')$ for all $w$, the relation $u\to v$ or $v\to u$ has probability at most $2\pi$, independently for different unordered pairs. All these relations are independent of the attachments. So for a fixed $i$ the probability is at most $\bigl(\nu (1+2\lambda)\bigr)^2(2\pi)^4+\nu (1+2\lambda)^2(2\pi)^3=O(\lambda^6/\nu^2)$. Sum over at most $\nu$ values of $i$.
+
+($E_5$) \emph{There are sets $X\subseteq Z$ and $J\subseteq\{1,\dots,q\}$ with $|X|+|J|=q+1$ such that at most $2\min(|X|,|J|)$ pairs $(v,i)\in X\times J$ have $v$ attached to $i$.} Let $\mu=\min(|X|,|J|)$. The larger set has at least $q/2\ge \nu/16$ members, so the number of attached pairs in $X\times J$ is a sum of independent indicators with mean at least $\mu \nu \pi/16=32\mu\ln \nu$. By Chernoff's bound it is at most $16\mu\ln \nu$ with probability at most $e^{-4\mu\ln \nu}=\nu^{-4\mu}$. For given $\mu$ there are at most $2q^{2\mu-1}$ choices of $X$ and $J$. So the probability of $E_5$ is at most $\sum_{\mu\ge1}2\nu^{2\mu-1-4\mu}=O(\nu^{-3})$.
+
+\emph{Completion.} Suppose that none of these events happens. Consider the bipartite graph between $Z$ and $\{1,\dots,q\}$ of all attached pairs that are not bad. By $E_3$ and $E_4$ every $v$ is in at most one bad pair and every $i$ in at most two. So between sets $X$ and $J$ as in $E_5$ at most $2\min(|X|,|J|)$ pairs are bad, and at least one attached pair is not bad. By Hall's theorem there is a bijection $\varphi:Z\to\{1,\dots,q\}$ such that every $z$ is attached to $\varphi(z)$ and $(z,\varphi(z))$ is not bad. Let $Y_i=K_i+z_i$ with $\varphi(z_i)=i$.
+
+We show that this partition is stable. Consider two agents in different cliques.
+
+(i) \emph{Both sit with their partners.} If the first gains, it is offered the partner of the second and prefers it to its own partner, so the pair of the second is earlier. If the second gains too, the converse holds, a contradiction.
+
+(ii) \emph{One agent sits in an even clique, the other one is some $z_i$.} The first one is offered agents of later pairs and does not gain.
+
+(iii) \emph{The agents are $c\in K_i$ and $z_j$, $j\ne i$.} Suppose that $z_j$ gains. All members of $Y_i-c$ are better for $z_j$ than an agent of $K_j$ whose number is at most $\pi$. So $U(z_j,c')\le\pi$ for the $2k_i-1$ agents $c'$ of $K_i-c$, and $U(z_j,z_i)\le\pi$. By $E_1$ we have $k_i=1$. So $z_j$ is attached to $i$ and $z_j\to z_i$. As $z_i$ is attached to $i$ too, $(z_i,i)$ is bad, a contradiction.
+
+(iv) \emph{The agents are $z_i$ and $z_j$.} If both gain, then all members of $K_j$ have numbers at most $\pi$ for $z_i$, and all members of $K_i$ have numbers at most $\pi$ for $z_j$. As $z_i$ is attached to $i$ and $z_j$ to $j$, this is the event $E_2$.
+
+So a stable partition exists with probability $1-O(\lambda^6/\nu)$. By \eqref{eq:nq} this is $1-O((\ln q)^6/q)$.
+\end{proof}
+
+\subsection{Arbitrary random rankings}
+
+\begin{proof}[Proof of Theorem~\ref{thm:F}(b)]
+Let $n=3g+t$, so $3g\le n\le(T+3)g$. For $x\ne y$ let $U(x,y)$ be independent uniform numbers in $[0,1]$, and let $x$ prefer smaller numbers. Put
+\[
+\pi=\frac{B\ln n}{n},\qquad B=12(T+3),\qquad \delta=\sqrt{\pi}.
+\]
+``With high probability'' means: with probability tending to $1$, uniformly in $t\le Tg$.
+
+\emph{Step 1: random matchings.} Consider two disjoint classes of $g$ vertices. Let some pairs of vertices of different classes be \emph{excluded}, at most $g/4$ at each vertex, and let the other pairs be edges independently, each with probability at least $\pi$. Then with high probability these edges contain a perfect matching. Otherwise, by Hall's theorem, there are subsets $X$ and $J$ of the two classes with $|X|+|J|=g+1$ and no edge between them. Let $\mu=\min(|X|,|J|)$. The larger set has at least $g/2$ members, so at least $\mu g/4$ pairs in $X\times J$ are not excluded. The probability that none of them is an edge is at most $\exp(-\mu g\pi/4)\le n^{-3\mu}$, since $gB/(4n)\ge3$. There are at most $2g^{2\mu-1}$ choices of $X$ and $J$ for given $\mu$, and $\sum_{\mu\ge1}2n^{2\mu-1-3\mu}$ tends to $0$.
+
+\emph{Step 2: the cores.} Fix disjoint sets $A_1,A_2,Z$ of $g$ agents each, and seat all other agents alone. Let $A=A_1\cup A_2$. For $x\in A_1$ and $y\in A_2$ the numbers $U(x,y)$ and $U(y,x)$ are both at most $\delta$ with probability $\delta^2=\pi$. By Step~1, with high probability $A$ can be split into $g$ pairs $Q_1,\dots,Q_g$ such that $U(x,x')\le\delta$ and $U(x',x)\le\delta$ for the members $x,x'$ of each pair. Fix such pairs, depending only on the numbers $U(x,y)$ with $x,y\in A$. For $x\in A$ let $x'$ be the other member of the pair of $x$.
+
+\emph{Step 3: forbidden patterns.} With high probability there are no six different agents $a,a',b,b',x,u$ such that $U(a,a')$, $U(a',a)$, $U(b,b')$, $U(b',b)$ are at most $\delta$ and one of the following holds.
+
+(P1) $U(x,\cdot)\le\pi$ for one of $a,a'$ and for both $b,b'$, and $U(u,\cdot)\le\pi$ for one of $b,b'$ and for both $a,a'$.
+
+(P2) $U(a,b),U(a,b')\le\delta$ and $U(u,a'),U(u,x)\le\pi$, and moreover $U(x,\cdot)\le\pi$ for one of $a,a'$ and $U(u,\cdot)\le\pi$ for one of $b,b'$.
+
+Indeed, the expected number of such six-tuples is at most $4n^6\delta^4\pi^6=O((\ln n)^8/n^2)$ for (P1) and at most $4n^6\delta^6\pi^4=O((\ln n)^7/n)$ for (P2).
+
+\emph{Step 4: excluded pairs.} Call two agents $x\in Q_i$ and $u\in Q_j$, $i\ne j$, \emph{linked} if $U(x,u')\le\delta$ and $U(u,x')\le\delta$. This relation is symmetric. For $w\in Z$ and $1\le j\le g$ call the pair $(w,j)$ \emph{excluded} if $U(x,w)\le\delta$ for some $x\in A$ that is linked to a member of $Q_j$. Let $L=\lceil(\ln n)^3\rceil$. If some $u$ is linked to $2L$ agents, then these meet at least $L$ of the pairs $Q_i$, so there are $L$ disjoint ordered pairs $(x,x')$ of agents other than $u,u'$ such that $U(x,x')$, $U(x',x)$, $U(x,u')$, $U(u,x')$ are at most $\delta$. For given agents $u,u'$ the probability of this is at most $(n^2\delta^4)^L/L!\le(eB^2(\ln n)^2/L)^L=o(n^{-2})$. So with high probability every $u$ is linked to fewer than $2L$ agents. The mean number of $w\in Z$ with $U(x,w)\le\delta$ for a given $x\in A$, and that of $x\in A$ with $U(x,w)\le\delta$ for a given $w\in Z$, are at most $n\delta=\sqrt{Bn\ln n}$. By Chernoff's bound with high probability all these numbers are at most $n^{0.55}$. It follows that with high probability, for large $n$, every $w$ and every $j$ belong to at most $4Ln^{0.55}\le g/4$ excluded pairs.
+
+\emph{Step 5: the third agents.} The pairs $Q_i$ and the excluded pairs depend only on the numbers $U(a,\cdot)$ of the agents $a\in A$. The numbers $U(w,a)$ with $w\in Z$ and $a\in A$ are independent of them. Call $(w,j)$ \emph{attached} if $U(w,a)\le\pi$ for some $a\in Q_j$. This has probability at least $\pi$, independently for different pairs $(w,j)$. By Step~1, with high probability there is a bijection $\varphi:Z\to\{1,\dots,g\}$ such that all pairs $(w,\varphi(w))$ are attached and not excluded. The triangles are $Y_i=Q_i+z_i$ with $\varphi(z_i)=i$.
+
+\emph{Step 6: no block.} Consider the triangles $Y_i$ and $Y_j$, $i\ne j$. If $z_i$ and $z_j$ block, then both members of $Q_j$ are better for $z_i$ than the agent of $Q_i$ to which it is attached, and conversely. This is the pattern (P1) with $x=z_i$, $u=z_j$, $\{a,a'\}=Q_i$, $\{b,b'\}=Q_j$. If $a\in Q_i$ and $u=z_j$ block, then $a$ prefers both members $b,b'$ of $Q_j$ to $a'$, and $U(a,a')\le\delta$; and $u$ prefers $a'$ and $z_i$ to the agent of $Q_j$ to which it is attached. This is (P2) with $x=z_i$. If $x\in Q_i$ and $u\in Q_j$ block, then $x$ prefers $u'$ and $z_j$ to $x'$, and $u$ prefers $x'$ and $z_i$ to $u'$. Hence $U(x,u')$, $U(x,z_j)$ and $U(u,x')$ are at most $\delta$. So $x$ is linked to $u\in Q_j$ and $U(x,z_j)\le\delta$, and the pair $(z_j,j)$ is excluded, a contradiction. So with high probability the partition is stable.
+\end{proof}
+
+\section{The computations}\label{sec:comp}
+
+The computations decide Propositions~\ref{prop:pool}, \ref{prop:nine} and~\ref{prop:twelve}. Each of these statements says that all profiles of a certain kind have a stable partition among finitely many candidates. We translate its negation into a propositional formula and show with a satisfiability solver that the formula has no solution. All computations are exact.
+
+\paragraph{The formulas.} For every agent $x$ and every two other agents $a,b$ there is a variable that says which of them $x$ prefers. Clauses for all triples $a,b,c$ make these preferences transitive, so the solutions describe exactly the profiles of strict rankings. The IMB condition consists of clauses in these variables. Where favourites are used, further variables say that $a$ is the first, the second, or one of the two favourites of $x$, and clauses in both directions define them. The remaining variables stand for the statements that an agent prefers one pair of agents to another, that a given swap is a block, and, in some of the programs, for further statements of this kind, for example that two given triangles block. For these only one direction is needed: if such a variable is true, then the statement holds. For RS and two pairs of agents, the statement is that each old neighbour is worse than some new one and each new neighbour is better than some old one. For FG it consists of four comparisons. Finally, there is one clause for every candidate partition, which says that some two of its triangles block. A solution of the formula gives a profile without a stable candidate, and conversely such a profile gives a solution. So if the formula has no solution, the statement is proved.
+
+\paragraph{Proposition~\ref{prop:pool}.} There are $30$ choices of nine agents, namely $15$ choices of four pairs and two choices of the member of the last pair, and $280$ partitions for each. So there are $8400$ clauses for partitions, in one formula for $14$ agents. It has no solution. The corresponding formula for six pairs has a solution.
+
+\paragraph{Proposition~\ref{prop:nine}.} By the reduction in Section~\ref{sec:arb} we may add the condition that there is no $2$-closed triple. The first program lists the digraphs of the two favourites without a $2$-closed triple, up to isomorphism. There are $2374$ of them. For each it solves the formula with the $280$ partitions and with these favourites prescribed. The second program prescribes only the first favourite of each agent. This gives the maps of nine agents without fixed points, of which there are $797$ up to isomorphism. The second favourites of two of the agents are then prescribed in all possible ways, and the condition that there is no $2$-closed triple is part of the formula. No formula has a solution.
+
+\paragraph{Proposition~\ref{prop:twelve}.} Name the pairs $\{0,1\},\dots,\{8,9\}$ in the pair order, with $a=0$, $a'=1$ and $v\in\{2,4,6,8\}$, and let $w_1,w_2$ be $10,11$. The conditions are that $0$ is the favourite of $v$ among $0,\dots,9$, that the two favourites of $u\in\{0,1,v\}$ are $10$ and $11$, and that there is no $2$-closed triple. The first program splits further by the two favourites of agent $10$ and the two favourites of agent $11$. Two cases are equivalent if they differ by an exchange of $10$ and $11$ and by exchanges of partners in the three pairs other than $\{0,1\}$ and the pair of $v$. After removing equivalent cases and those that contradict the conditions, $1676$ cases remain. In each of them the formula with the $15400$ partitions has no solution.
+
+The second program uses a sharper reduction. In the proof of Proposition~\ref{prop:twelve} one may take for the pair of $v$ the first pair of $R$ that is not mutually favourite in $R$. Then all pairs before it are mutually favourite in $R$. Moreover, no $w\in\{10,11\}$ has one of its two favourites in such a pair $\{d,d'\}$. To see this, note that the favourite of $d$ in $R$ is $d'$, so the two favourites of $d$ contain $d'$ or are $10$ and $11$. In both cases one of them is in $\{d,d',w\}$. The same holds for $d'$. If one of the two favourites of $w$ were $d$ or $d'$, then $\{d,d',w\}$ would be $2$-closed. Here $u$ is the first of $0,1,v$ whose two favourites are $10$ and $11$, it prefers $10$ to $11$, and exchanges of partners are used as before. The program splits by $v$, by $u$, by the two favourites of $10$ and of $11$, and, where this is needed, by the favourites of further agents. We say that a prescribed favourite is mentioned. By an exchange of partners the first mention of each pair other than $\{0,1\}$ and the pair of $v$ can be taken to be the mention of its even member. This also holds in the further splits, where the favourites of members of these pairs are prescribed: the pairs are treated from the last to the first, in each pair the odd member before the even one, and the favourite of a member of a pair lies in its own pair, in an earlier pair or in $\{10,11\}$. So no member of a pair mentions a later pair, and an exchange in one pair does not change the mentions of later pairs. The exchanges can therefore be made one after the other, from the last pair to the first. If a pair is not mentioned before its own members are treated, and one of them is the favourite of the other, then after an exchange, if necessary, the even member is the favourite of the odd one, which is treated first. No case has a solution.
+
+\paragraph{Proposition~\ref{prop:cycle}.} The ten partitions and the nine swaps of each of them are checked directly from the definition.
+
+\paragraph{Verification.} Each of the three propositions was decided by two programs that share no code. For Proposition~\ref{prop:pool} the two programs encode blocks differently, by variables for pairs of triangles and by variables for single swaps, and three solvers were used, two versions of CaDiCaL, and Glucose. For Propositions~\ref{prop:nine} and~\ref{prop:twelve} the two programs differ in the division into cases, as described. The formulas are of the same kind. For Proposition~\ref{prop:nine} the first program was run with both CaDiCaL and Glucose, and the second one with Glucose. For Proposition~\ref{prop:twelve} both programs used Glucose. No certificates of unsatisfiability were produced. As a control for Propositions~\ref{prop:nine} and~\ref{prop:twelve}, formulas were solved with only a part of the clauses for partitions. They then have solutions, and in the resulting profiles, examined by a separate routine from the definitions, no partition is stable whose clause was used.
+
+For the statements proved by hand there are programs as well. They confirm that the profile \eqref{eq:nine} and its extensions for $k=4,5,6$ have no RS-stable partition into triangles, that $V_n$ has a best-only-stable partition for a list if and only if $t\ge q-2$, for all lists with $3\le n\le14$, and that the constructions in the proofs of Theorems~\ref{thm:A}(a), \ref{thm:C}, \ref{thm:D} and~\ref{thm:strong} give stable partitions for many random IMB profiles. The proofs do not depend on them.
+
+{\sloppy\paragraph{Formalization.} The following statements are proved in Lean~4 with Mathlib: Theorem~\ref{thm:A}(a) without the statement on the running time (\texttt{best\_\allowbreak only\_\allowbreak threshold\_\allowbreak exists}) and Theorem~\ref{thm:A}(b) (\texttt{best\_\allowbreak only\_\allowbreak threshold\_\allowbreak fails}), so the threshold for the best-only rule is formalized for all lists; Theorem~\ref{thm:B} for all $k\ge3$ (\texttt{triangles\_\allowbreak no\_\allowbreak stable\_\allowbreak partition}) with the statement that nine is the least number of agents (\texttt{rs\_\allowbreak exists\_\allowbreak of\_\allowbreak card\_\allowbreak le\_\allowbreak eight}); Lemma~\ref{lem:R} (\texttt{two\_\allowbreak cliques\_\allowbreak cycle\_\allowbreak lemma}); Theorem~\ref{thm:strong} for all lists (\texttt{no\_\allowbreak strong\_\allowbreak core\_\allowbreak arrow\_\allowbreak stable}, \texttt{no\_\allowbreak strong\_\allowbreak arrow\_\allowbreak stable}); Example~\ref{ex:32} (\texttt{three\_\allowbreak two\_\allowbreak fails}); and Proposition~\ref{prop:cycle} (\texttt{swaps\_\allowbreak cycle\_\allowbreak six\_\allowbreak agents}, \texttt{six\_\allowbreak never\_\allowbreak ends}). In place of Table~\ref{tab:twenty} and of the cases in the proof of Lemma~\ref{lem:L}, the kernel of Lean evaluates all partitions of the nine agents and all triples of disjoint pairs. The proofs use no axioms beyond the three standard ones of Lean, and no step is left as a hypothesis.\par}
+
+\section{Open questions}\label{sec:open}
+
+For the best-only rule the question of Wilczynski is settled. For the other two rules the following is open.
+
+\begin{question}
+Do three cliques of size five have an RS-stable partition for every IMB profile on $15$ agents? More generally, can RS-stability fail for a list in which all odd sizes at least three are at least five?
+\end{question}
+
+By Theorem~\ref{thm:three} a failing profile for three cliques of size five has a cycle of at least six agents in a favourite map, and by Corollary~\ref{cor:path} it has a directed path of arrows through four pairs. By Proposition~\ref{prop:mixed}, a positive answer for three cliques of size five would give a positive answer for the list $3,3,3,5,5,5$, which is open too.
+
+\begin{question}
+Is the bound $m_s-2\le h$ in Theorem~\ref{thm:C}(b) sharp for triangles? For $h=0$ it is, by Theorem~\ref{thm:B}. The first open case is $h=1$: four triangles and a singleton.
+\end{question}
+
+\begin{question}
+Does every IMB profile have an FG-stable partition for every list? The smallest open list consists of seven triangles.
+\end{question}
+
+At the end of the cutting procedure many exiles are left, whose rankings of each other are arbitrary. So the last question is related to the following one, in which the IMB condition does not occur. By Propositions~\ref{prop:count} and~\ref{prop:nine} the answer is positive for $g\le3$, and by Theorem~\ref{thm:F}(b) it is positive for almost all profiles when $g$ is large.
+
+\begin{question}
+Do $3g$ agents with arbitrary strict rankings always have an FG-stable partition into $g$ triangles?
+\end{question}
+
+A positive answer for some $g$ would give FG-stability for all IMB profiles and all lists with at least $g$ triangles and $q\le t+g+2$, by Lemma~\ref{lem:down}. A positive answer for all $g$ would therefore settle all lists without odd sizes larger than three.
+
+\section*{Acknowledgements}
+Bal\'azs Pej\'o was supported by the J\'anos Bolyai Research Scholarship of the Hungarian Academy of Sciences (BO/00148/26).
+
+\section*{Declaration of generative AI use}
+Bal\'azs Pej\'o, working with Claude Opus, found the results of this paper. Claude Opus wrote the arguments, the programs and the text, and Claude Fable and Claude Mythos checked them. The author takes full responsibility for the content of the published article.
+
+\section*{Data availability statement}
+The supplementary material, available at \url{https://github.com/pidzso/ue07} in the folder \texttt{tables}, contains the profiles of Definition~\ref{def:Vn}, of \eqref{eq:nine} and its extensions, of Example~\ref{ex:32} and of Proposition~\ref{prop:cycle}, the programs that decide Propositions~\ref{prop:pool}, \ref{prop:nine} and~\ref{prop:twelve}, the control cases in which a solution must be found, the programs that test the explicit profiles and the constructions against the definitions, and the Lean~4 formalization described in Section~\ref{sec:comp}. When a program reports a profile without a stable partition, a separate routine checks this profile directly from the definitions.
+
+{\small\begin{thebibliography}{99}
+
+\bibitem{Abizada} A. Abizada, Exchange-stability in roommate problems, \emph{Review of Economic Design} 23 (2019), 3--12. \url{https://doi.org/10.1007/s10058-018-0217-0}
+
+\bibitem{Alcalde} J. Alcalde, Exchange-proofness or divorce-proofness? Stability in one-sided matching markets, \emph{Economic Design} 1 (1994), 275--287. \url{https://doi.org/10.1007/bf02716626}
+
+\bibitem{BMM} V. Bil\`o, G. Monaco, L. Moscardelli, Hedonic games with fixed-size coalitions, \emph{Proceedings of the AAAI Conference on Artificial Intelligence} 36(9) (2022), 9287--9295. \url{https://doi.org/10.1609/aaai.v36i9.21156}
+
+\bibitem{BMMext} V. Bil\`o, G. Monaco, L. Moscardelli, Hedonic games with fixed-size coalitions (extended abstract), in: \emph{Workshop on Strategies, Prediction, Interaction, and Reasoning in Italy (SPIRIT 2022)}, CEUR Workshop Proceedings 3345, 2023. \url{https://ceur-ws.org/Vol-3345/paper13_Spirit2.pdf}
+
+\bibitem{BE} N. Boehmer, E. Elkind, Stable roommate problem with diversity preferences, in: \emph{Proceedings of the Twenty-Ninth International Joint Conference on Artificial Intelligence (IJCAI 2020)}, 96--102. \url{https://doi.org/10.24963/ijcai.2020/14}. Theorem number as in arXiv:2004.14640.
+
+\bibitem{Cechlarova} K. Cechl\'arov\'a, On the complexity of exchange-stable roommates, \emph{Discrete Applied Mathematics} 116 (2002), 279--287. \url{https://doi.org/10.1016/S0166-218X(01)00230-X}
+
+\bibitem{Chung} K.-S. Chung, On the existence of stable roommate matchings, \emph{Games and Economic Behavior} 33 (2000), 206--230. \url{https://doi.org/10.1006/game.1999.0779}
+
+\bibitem{MS} S. Massand, S. Simon, Graphical one-sided markets, in: \emph{Proceedings of the Twenty-Eighth International Joint Conference on Artificial Intelligence (IJCAI 2019)}, 492--498. \url{https://doi.org/10.24963/ijcai.2019/70}
+
+\bibitem{companion} B. Pej\'o, Swap-stable seatings in rows and at round tables under ranked preferences, manuscript, \url{https://github.com/pidzso/ue07}, folder \texttt{rows}.
+
+\bibitem{Pittel} B. Pittel, On random exchange-stable matchings, \emph{Mathematical Social Sciences} 93 (2018), 1--13. \url{https://doi.org/10.1016/j.mathsocsci.2018.01.002}
+
+\bibitem{Tan} J. J. M. Tan, A necessary and sufficient condition for the existence of a complete stable matching, \emph{Journal of Algorithms} 12 (1991), 154--178. \url{https://doi.org/10.1016/0196-6774(91)90028-W}
+
+\bibitem{Wil} A. Wilczynski, Ordinal hedonic seat arrangement under restricted preference domains: swap stability and popularity, in: \emph{Proceedings of the Thirty-Second International Joint Conference on Artificial Intelligence (IJCAI 2023)}, 2906--2914. \url{https://doi.org/10.24963/ijcai.2023/324}
+
+\end{thebibliography}}
+
+\end{document}
