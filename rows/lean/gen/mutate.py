@@ -12,6 +12,11 @@ MP_NEW = "Prefers P y p r \u2192 Prefers P x p r"
 MUT = [
     ("path-mplus", "Path.lean", "the crossing condition reversed", [(MP_OLD, MP_NEW, 1)]),
     ("potential-mplus", "Potential.lean", "the crossing condition reversed", [(MP_OLD, MP_NEW, 1)]),
+    ("potential-mminus", "Potential.lean", "the condition (M-) replaced by (M+)", [(MP_NEW, MP_OLD, 1)]),
+    ("potential-six", "Potential.lean", "six agents in place of five",
+     [("(hn : n " + le + " 5)", "(hn : n " + le + " 6)", 5)]),
+    ("fixed-mplus", "Fixed.lean", "the crossing condition reversed", [(MP_OLD, MP_NEW, 1)]),
+    ("fixed-mminus", "Fixed.lean", "the condition (M-) replaced by (M+)", [(MP_NEW, MP_OLD, 1)]),
     ("swaps-ranking", "Swaps.lean", "agent 1 prefers 3 to 2, in both forms of the list",
      [("![[1, 2, 3, 5, 4],", "![[2, 1, 3, 5, 4],", 1), ("![![0, 1, 2, 3, 5, 4],", "![![0, 2, 1, 3, 5, 4],", 1)]),
     ("swaps-start", "Swaps.lean", "the triangles start with 1 2 5 and 3 4 6",

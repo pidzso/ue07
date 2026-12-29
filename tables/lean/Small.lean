@@ -117,6 +117,24 @@ theorem three_two_fails :
   rintro ⟨c, h1, h2⟩
   exact h c h1 h2
 
+/-- The ten partitions into a clique of size three (label 0) and one of size two (label 1), each
+with the block that is printed in Example 5.4: 012|34 with 1, 3; 013|24 with 0, 4; 014|23 with
+4, 2; 023|14 with 2, 4; 024|13 with 2, 3; 034|12 with 0, 1; 234|01 with 3, 1; 134|02 with 3, 2;
+124|03 with 4, 0; 123|04 with 1, 0. -/
+theorem five_blocks :
+    #{c : Fin 5 → Fin 2 | HasSizes c ![3, 2]} = 10 ∧
+    Blocks five FG (![0, 0, 0, 1, 1] : Fin 5 → Fin 2) 1 3 ∧
+    Blocks five FG (![0, 0, 1, 0, 1] : Fin 5 → Fin 2) 0 4 ∧
+    Blocks five FG (![0, 0, 1, 1, 0] : Fin 5 → Fin 2) 4 2 ∧
+    Blocks five FG (![0, 1, 0, 0, 1] : Fin 5 → Fin 2) 2 4 ∧
+    Blocks five FG (![0, 1, 0, 1, 0] : Fin 5 → Fin 2) 2 3 ∧
+    Blocks five FG (![0, 1, 1, 0, 0] : Fin 5 → Fin 2) 0 1 ∧
+    Blocks five FG (![1, 1, 0, 0, 0] : Fin 5 → Fin 2) 3 1 ∧
+    Blocks five FG (![1, 0, 1, 0, 0] : Fin 5 → Fin 2) 3 2 ∧
+    Blocks five FG (![1, 0, 0, 1, 0] : Fin 5 → Fin 2) 4 0 ∧
+    Blocks five FG (![1, 0, 0, 0, 1] : Fin 5 → Fin 2) 1 0 := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
+
 /-! ### Six agents, two triangles -/
 
 /-- The rankings of the six agents, from best to worst. -/
@@ -197,6 +215,7 @@ end Tables
 
 #print axioms Tables.five_printed
 #print axioms Tables.three_two_fails
+#print axioms Tables.five_blocks
 #print axioms Tables.six_printed
 #print axioms Tables.six_stable
 #print axioms Tables.swaps_cycle_six_agents

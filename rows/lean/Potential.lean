@@ -698,6 +698,485 @@ theorem exists_stable_of_singlePeaked (hS : SinglePeaked P) (hM : MPlus P) (σ�
   exact ⟨σ, fun x y hb => absurd (swap_raises_potential hS hM hb)
     (not_lt.2 (hσ _ (Finset.mem_univ _)))⟩
 
+/-! ### The case (M-) -/
+
+/-- Monotone crossing (M-): for `x < y` and `r < p`, all different, if `y` prefers `p` to `r`
+then `x` prefers `p` to `r`. -/
+def MMinus {A : Type*} [LinearOrder A] (P : Profile A) : Prop :=
+  ∀ x y r p : A, x < y → r < p → x ≠ r → x ≠ p → y ≠ r → y ≠ p →
+    Prefers P y p r → Prefers P x p r
+
+omit [Fintype V] in
+open Classical in
+/-- Under (M-) the numbers of the new neighbours of `x`, minus those of the old ones, have a
+positive sum. -/
+theorem new_minus_old_pos (hS : SinglePeaked P) (hM : MMinus P) {x y : Fin n} (hxy : x < y)
+    (h : Blocks P G σ x y) :
+    0 < ∑ v, ((if v ∈ nbhd G (trade σ x y) x then (1 : ℤ) else 0) -
+      (if v ∈ nbhd G σ x then 1 else 0)) * (num v : ℤ) := by
+  obtain ⟨hne, bx, bY⟩ := h
+  obtain ⟨cx, tx⟩ := bx.count
+  obtain ⟨cy, ty⟩ := bY.count
+  set w : Fin n → ℤ := fun v => (if v ∈ nbhd G (trade σ x y) x then (1 : ℤ) else 0) -
+      (if v ∈ nbhd G σ x then 1 else 0) with hw
+  have irr : ∀ a, a ∉ nbhd G σ a := fun a => by simp [nbhd]
+  have hsymm : y ∈ nbhd G σ x ↔ x ∈ nbhd G σ y := by simp [nbhd, G.adj_comm]
+  have wx : w x = 0 := by
+    simp only [hw, nbhd_trade_left x y hne, Set.mem_ofPred_eq]; simp [hne, irr]
+  have wy : w y = 0 := by
+    simp only [hw, nbhd_trade_left x y hne, Set.mem_ofPred_eq]; simp
+  have neg : ∀ v, ((if v ∈ nbhd G (trade σ x y) y then (1 : ℤ) else 0) -
+      (if v ∈ nbhd G σ y then 1 else 0)) = - w v := by
+    intro v
+    by_cases h1 : v = x
+    · subst h1; rw [wx, nbhd_trade_right v y hne]; simp
+    by_cases h2 : v = y
+    · subst h2; rw [wy, nbhd_trade_right x v hne]; simp [h1, irr]
+    · simp only [hw, nbhd_trade_right x y hne, nbhd_trade_left x y hne, Set.mem_ofPred_eq]
+      simp [h1, h2]
+  simp only [neg] at cy ty
+  rw [Finset.sum_neg_distrib] at ty
+  simp only [Finset.sum_neg_distrib] at cy
+  have tot : ∑ v, w v = 0 := le_antisymm (by omega) tx
+  set S : Finset (Fin n) := Finset.univ.filter (fun v => v ≠ x ∧ v ≠ y) with hSdef
+  have memS : ∀ v, v ∈ S ↔ v ≠ x ∧ v ≠ y := fun v => by simp [hSdef]
+  have toS : ∀ (p : Fin n → Prop) [DecidablePred p],
+      ∑ v ∈ S with p v, w v = ∑ v with p v, w v := by
+    intro p _
+    apply Finset.sum_subset
+    · intro v hv; simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hv ⊢; exact hv.2
+    · intro v hv hv'
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and, memS] at hv hv'
+      by_cases h1 : v = x
+      · rw [h1]; exact wx
+      by_cases h2 : v = y
+      · rw [h2]; exact wy
+      · exact absurd ⟨⟨h1, h2⟩, hv⟩ hv'
+  have totS : ∑ v ∈ S, w v = 0 := by
+    have := toS (fun _ => True)
+    simpa [tot] using this
+  -- the lemma with the two agents exchanged and the weight negated
+  have seg := initial_segment_nonneg S (P.rank y) (P.rank x) (fun v => - w v) (P.inj y) (P.inj x)
+    (fun p hp q hq r hr h1 h2 => by
+      rw [memS] at hp hq hr
+      exact hS y p q r h1 h2 hp.2.symm hq.2.symm hr.2.symm)
+    (fun p hp q hq r hr h1 h2 => by
+      rw [memS] at hp hq hr
+      exact hS x p q r h1 h2 hp.1.symm hq.1.symm hr.1.symm)
+    (fun r hr p hp h1 h2 => by
+      rw [memS] at hp hr
+      exact hM x y r p hxy h1 hr.1.symm hp.1.symm hr.2.symm hp.2.symm h2)
+    (by simp only [Finset.sum_neg_distrib, totS, neg_zero])
+    (fun b _ => by
+      simp only [Finset.sum_neg_distrib]
+      rw [toS]
+      have h1 := Finset.sum_filter_add_sum_filter_not Finset.univ
+        (fun v => P.rank y v < P.rank y b) w
+      simp only [not_lt] at h1
+      have h2 := cy (P.rank y b)
+      omega)
+    (fun c _ => by
+      simp only [Finset.sum_neg_distrib]
+      rw [toS]
+      have h1 := Finset.sum_filter_add_sum_filter_not Finset.univ
+        (fun v => P.rank x v < P.rank x c) w
+      simp only [not_lt] at h1
+      have h2 : 0 ≤ ∑ v with P.rank x v < P.rank x c, w v := cx (P.rank x c)
+      omega)
+  have key : ∑ v, (- w v) * (num v : ℤ) < 0 := by
+    apply sum_mul_num_neg (fun v => - w v)
+    · simp only [Finset.sum_neg_distrib, tot, neg_zero]
+    · intro t
+      simp only [Finset.sum_neg_distrib]
+      rw [← toS (fun v => v.val ≤ t)]
+      rcases (S.filter (fun v => v.val ≤ t)).eq_empty_or_nonempty with e | hne'
+      · rw [e]; simp
+      · have hc := Finset.max'_mem _ hne'
+        set c := (S.filter (fun v => v.val ≤ t)).max' hne' with hcdef
+        have hc' := Finset.mem_filter.1 hc
+        have : S.filter (fun v => v.val ≤ t) = S.filter (fun v => v ≤ c) := by
+          ext v
+          constructor
+          · intro hv
+            exact Finset.mem_filter.2 ⟨(Finset.mem_filter.1 hv).1, Finset.le_max' _ v hv⟩
+          · intro hv
+            obtain ⟨h1, h2⟩ := Finset.mem_filter.1 hv
+            exact Finset.mem_filter.2 ⟨h1, le_trans (Fin.le_def.1 h2) hc'.2⟩
+        rw [this]
+        have h3 := seg c hc'.1
+        simp only [Finset.sum_neg_distrib] at h3
+        exact h3
+    · intro h0
+      apply bx.1
+      ext v
+      have h1 : w v = 0 := by
+        have h2 := congrFun h0 v
+        simpa using h2
+      simp only [hw] at h1
+      by_cases h2 : v ∈ nbhd G (trade σ x y) x <;> by_cases h3 : v ∈ nbhd G σ x <;>
+        simp [h2, h3] at h1 ⊢
+  simp only [neg_mul, Finset.sum_neg_distrib] at key
+  have key' : 0 < ∑ v, w v * (num v : ℤ) := by omega
+  exact key'
+
+/-- If the profile is single-peaked on the natural order and has (M-), then on every finite graph
+every improving trade lowers the sum of `u * v` over the edges. -/
+theorem swap_lowers_potential [DecidableRel G.Adj] (hS : SinglePeaked P) (hM : MMinus P)
+    {x y : Fin n} (h : Blocks P G σ x y) : potential G (trade σ x y) < potential G σ := by
+  classical
+  wlog hxy : x < y generalizing x y with W
+  · rw [trade_comm]
+    exact W h.symm (lt_of_le_of_ne (not_lt.1 hxy) h.1.symm)
+  have hpos := new_minus_old_pos hS hM hxy h
+  have hc := potential_trade (G := G) (σ := σ) hxy.ne
+  have hne := hxy.ne
+  have old : ∑ v, (if v ∈ nbhd G σ x then (1 : ℤ) else 0) * (num v : ℤ) =
+      ∑ b, if G.Adj (σ.symm x) (σ.symm b) then (num b : ℤ) else 0 := by
+    refine Finset.sum_congr rfl fun v _ => ?_
+    by_cases h1 : G.Adj (σ.symm x) (σ.symm v) <;> simp [nbhd, h1]
+  have new : ∑ v, (if v ∈ nbhd G (trade σ x y) x then (1 : ℤ) else 0) * (num v : ℤ) =
+      (∑ b, if G.Adj (σ.symm y) (σ.symm b) then (num b : ℤ) else 0) +
+        ((num y : ℤ) - num x) * (if G.Adj (σ.symm x) (σ.symm y) then 1 else 0) := by
+    have h1 : ∀ v, (if v ∈ nbhd G (trade σ x y) x then (1 : ℤ) else 0) * (num v : ℤ) =
+        (if G.Adj (σ.symm y) (σ.symm v) then (num v : ℤ) else 0) +
+          ((if v = y then (num y : ℤ) * (if G.Adj (σ.symm x) (σ.symm y) then 1 else 0) else 0) -
+          (if v = x then (num x : ℤ) * (if G.Adj (σ.symm x) (σ.symm y) then 1 else 0) else 0)) := by
+      intro v
+      rw [nbhd_trade_left x y hne]
+      simp only [Set.mem_ofPred_eq, nbhd]
+      by_cases h1 : v = x
+      · subst h1; simp only [G.adj_comm (σ.symm y)]; simp [hne]
+      by_cases h2 : v = y
+      · subst h2; simp [h1]
+      · simp [h1, h2]
+    simp_rw [h1, Finset.sum_add_distrib, Finset.sum_sub_distrib]
+    by_cases h2 : G.Adj (σ.symm x) (σ.symm y) <;> simp [h2]
+  simp_rw [sub_mul] at hpos
+  rw [Finset.sum_sub_distrib, old, new] at hpos
+  have hδ : (0 : ℤ) < (num y : ℤ) - num x := by
+    have : x.val < y.val := hxy
+    simp only [num]; push_cast; omega
+  have : 2 * (potential G (trade σ x y) : ℤ) - 2 * (potential G σ : ℤ) < 0 := by
+    rw [hc]
+    apply mul_neg_of_pos_of_neg (by omega)
+    linarith
+  omega
+
+/-- Under (M-) a sequence of improving trades has at most `|E| n^2` steps. -/
+theorem improving_trades_bound_mminus [DecidableRel G.Adj] (hS : SinglePeaked P) (hM : MMinus P)
+    (s : ℕ → (V ≃ Fin n)) (k : ℕ) (h : ∀ i < k, Improving P G (s i) (s (i + 1))) :
+    k ≤ G.edgeFinset.card * n ^ 2 := by
+  have h1 : ∀ i ≤ k, i + potential G (s i) ≤ potential G (s 0) := by
+    intro i
+    induction i with
+    | zero => intro _; omega
+    | succ i ih =>
+      intro hi
+      obtain ⟨x, y, hb, e⟩ := h i (by omega)
+      have := swap_lowers_potential hS hM hb
+      rw [← e] at this
+      have := ih (by omega)
+      omega
+  have h2 := h1 k le_rfl
+  have h3 := potential_le (G := G) (s 0)
+  omega
+
+/-- Under (M-) there is no infinite sequence of improving trades. -/
+theorem improving_trades_end_mminus (hS : SinglePeaked P) (hM : MMinus P) :
+    ¬ ∃ s : ℕ → (V ≃ Fin n), ∀ i, Improving P G (s i) (s (i + 1)) := by
+  classical
+  rintro ⟨s, hs⟩
+  have := improving_trades_bound_mminus hS hM s (G.edgeFinset.card * n ^ 2 + 1) (fun i _ => hs i)
+  omega
+
+/-- Under (M-) a stable arrangement exists on every finite graph with `n` vertices. -/
+theorem exists_stable_of_singlePeaked_mminus (hS : SinglePeaked P) (hM : MMinus P)
+    (σ₀ : V ≃ Fin n) : ∃ σ : V ≃ Fin n, Stable P G σ := by
+  classical
+  obtain ⟨σ, -, hσ⟩ := Finset.exists_min_image (Finset.univ : Finset (V ≃ Fin n))
+    (potential G) ⟨σ₀, Finset.mem_univ _⟩
+  exact ⟨σ, fun x y hb => absurd (swap_lowers_potential hS hM hb)
+    (not_lt.2 (hσ _ (Finset.mem_univ _)))⟩
+
+/-! ### At most five agents -/
+
+open Classical in
+/-- The change of the potential in a trade, by the numbers of the neighbours that `x` wins and
+loses. -/
+theorem potential_change [DecidableRel G.Adj] {x y : Fin n} (hne : x ≠ y) :
+    (potential G (trade σ x y) : ℤ) - (potential G σ : ℤ) =
+      - (((num y : ℤ) - num x) *
+        ∑ v, ((if v ∈ nbhd G (trade σ x y) x then (1 : ℤ) else 0) -
+          (if v ∈ nbhd G σ x then 1 else 0)) * (num v : ℤ)) := by
+  have hc := potential_trade (G := G) (σ := σ) hne
+  have old : ∑ v, (if v ∈ nbhd G σ x then (1 : ℤ) else 0) * (num v : ℤ) =
+      ∑ b, if G.Adj (σ.symm x) (σ.symm b) then (num b : ℤ) else 0 := by
+    refine Finset.sum_congr rfl fun v _ => ?_
+    by_cases h1 : G.Adj (σ.symm x) (σ.symm v) <;> simp [nbhd, h1]
+  have new : ∑ v, (if v ∈ nbhd G (trade σ x y) x then (1 : ℤ) else 0) * (num v : ℤ) =
+      (∑ b, if G.Adj (σ.symm y) (σ.symm b) then (num b : ℤ) else 0) +
+        ((num y : ℤ) - num x) * (if G.Adj (σ.symm x) (σ.symm y) then 1 else 0) := by
+    have h1 : ∀ v, (if v ∈ nbhd G (trade σ x y) x then (1 : ℤ) else 0) * (num v : ℤ) =
+        (if G.Adj (σ.symm y) (σ.symm v) then (num v : ℤ) else 0) +
+          ((if v = y then (num y : ℤ) * (if G.Adj (σ.symm x) (σ.symm y) then 1 else 0) else 0) -
+          (if v = x then (num x : ℤ) * (if G.Adj (σ.symm x) (σ.symm y) then 1 else 0) else 0)) := by
+      intro v
+      rw [nbhd_trade_left x y hne]
+      simp only [Set.mem_ofPred_eq, nbhd]
+      by_cases h1 : v = x
+      · subst h1; simp only [G.adj_comm (σ.symm y)]; simp [hne]
+      by_cases h2 : v = y
+      · subst h2; simp [h1]
+      · simp [h1, h2]
+    simp_rw [h1, Finset.sum_add_distrib, Finset.sum_sub_distrib]
+    by_cases h2 : G.Adj (σ.symm x) (σ.symm y) <;> simp [h2]
+  have key : ∑ v, ((if v ∈ nbhd G (trade σ x y) x then (1 : ℤ) else 0) -
+      (if v ∈ nbhd G σ x then 1 else 0)) * (num v : ℤ) =
+      (∑ b, if G.Adj (σ.symm y) (σ.symm b) then (num b : ℤ) else 0) +
+        ((num y : ℤ) - num x) * (if G.Adj (σ.symm x) (σ.symm y) then 1 else 0) -
+        ∑ b, if G.Adj (σ.symm x) (σ.symm b) then (num b : ℤ) else 0 := by
+    simp_rw [sub_mul]
+    rw [Finset.sum_sub_distrib, old, new]
+    ring
+  rw [key]
+  have h2 : 2 * ((potential G (trade σ x y) : ℤ) - (potential G σ : ℤ)) =
+      2 * - (((num y : ℤ) - num x) *
+        ((∑ b, if G.Adj (σ.symm y) (σ.symm b) then (num b : ℤ) else 0) +
+          ((num y : ℤ) - num x) * (if G.Adj (σ.symm x) (σ.symm y) then 1 else 0) -
+          ∑ b, if G.Adj (σ.symm x) (σ.symm b) then (num b : ℤ) else 0)) := by
+    linear_combination hc
+  exact mul_left_cancel₀ (by norm_num) h2
+
+omit [Fintype V] in
+open Classical in
+/-- With at most five agents two agents that block exchange one neighbour each: `x` loses `p` and
+wins `q`, and prefers `q` to `p`, and `y` prefers `p` to `q`. No assumption on the profile. -/
+theorem new_minus_old_single (hn : n ≤ 5) {x y : Fin n} (h : Blocks P G σ x y) :
+    ∃ p q : Fin n, Prefers P x q p ∧ Prefers P y p q ∧ x ≠ p ∧ x ≠ q ∧ y ≠ p ∧ y ≠ q ∧
+      ∑ v, ((if v ∈ nbhd G (trade σ x y) x then (1 : ℤ) else 0) -
+        (if v ∈ nbhd G σ x then 1 else 0)) * (num v : ℤ) = (num q : ℤ) - num p := by
+  obtain ⟨hne, bx, bY⟩ := h
+  obtain ⟨cx, tx⟩ := bx.count
+  obtain ⟨cy, ty⟩ := bY.count
+  set w : Fin n → ℤ := fun v => (if v ∈ nbhd G (trade σ x y) x then (1 : ℤ) else 0) -
+      (if v ∈ nbhd G σ x then 1 else 0) with hw
+  have irr : ∀ a, a ∉ nbhd G σ a := fun a => by simp [nbhd]
+  have wx : w x = 0 := by
+    simp only [hw, nbhd_trade_left x y hne, Set.mem_ofPred_eq]; simp [hne, irr]
+  have wy : w y = 0 := by
+    simp only [hw, nbhd_trade_left x y hne, Set.mem_ofPred_eq]; simp
+  have neg : ∀ v, ((if v ∈ nbhd G (trade σ x y) y then (1 : ℤ) else 0) -
+      (if v ∈ nbhd G σ y then 1 else 0)) = - w v := by
+    intro v
+    by_cases h1 : v = x
+    · subst h1; rw [wx, nbhd_trade_right v y hne]; simp
+    by_cases h2 : v = y
+    · subst h2; rw [wy, nbhd_trade_right x v hne]; simp [h1, irr]
+    · simp only [hw, nbhd_trade_right x y hne, nbhd_trade_left x y hne, Set.mem_ofPred_eq]
+      simp [h1, h2]
+  simp only [neg] at cy ty
+  rw [Finset.sum_neg_distrib] at ty
+  simp only [Finset.sum_neg_distrib] at cy
+  have tot : ∑ v, w v = 0 := le_antisymm (by omega) tx
+  have bound : ∀ v, w v = -1 ∨ w v = 0 ∨ w v = 1 := by
+    intro v
+    simp only [hw]
+    by_cases h2 : v ∈ nbhd G (trade σ x y) x <;> by_cases h3 : v ∈ nbhd G σ x <;> simp [h2, h3]
+  have hw0 : ∃ v, w v ≠ 0 := by
+    by_contra hcon
+    push Not at hcon
+    apply bx.1
+    ext v
+    have h1 := hcon v
+    simp only [hw] at h1
+    by_cases h2 : v ∈ nbhd G (trade σ x y) x <;> by_cases h3 : v ∈ nbhd G σ x <;>
+      simp [h2, h3] at h1 ⊢
+  -- a lost and a won neighbour
+  obtain ⟨p, hp⟩ : ∃ p, w p = -1 := by
+    by_contra hcon
+    push Not at hcon
+    obtain ⟨v₀, hv₀⟩ := hw0
+    have h1 : 0 < ∑ v, w v := by
+      refine Finset.sum_pos' (fun v _ => ?_) ⟨v₀, Finset.mem_univ _, ?_⟩
+      · have := bound v; have := hcon v; omega
+      · have := bound v₀; have := hcon v₀; omega
+    omega
+  obtain ⟨q, hq⟩ : ∃ q, w q = 1 := by
+    by_contra hcon
+    push Not at hcon
+    have h1 : ∑ v, w v < ∑ v : Fin n, (0 : ℤ) := by
+      refine Finset.sum_lt_sum (fun v _ => ?_) ⟨p, Finset.mem_univ _, ?_⟩
+      · have := bound v; have := hcon v; omega
+      · omega
+    rw [Finset.sum_const_zero] at h1
+    omega
+  have hxp : x ≠ p := by rintro rfl; omega
+  have hxq : x ≠ q := by rintro rfl; omega
+  have hyp : y ≠ p := by rintro rfl; omega
+  have hyq : y ≠ q := by rintro rfl; omega
+  have hpq : p ≠ q := by rintro rfl; omega
+  -- no other neighbour is exchanged
+  have rest : ∀ v, v ≠ p → v ≠ q → w v = 0 := by
+    intro v hvp hvq
+    by_contra hv
+    have hxv : x ≠ v := by rintro rfl; exact hv wx
+    have hyv : y ≠ v := by rintro rfl; exact hv wy
+    have n1 : x ∉ ({y, p, q, v} : Finset (Fin n)) := by simp [hne, hxp, hxq, hxv]
+    have n2 : y ∉ ({p, q, v} : Finset (Fin n)) := by simp [hyp, hyq, hyv]
+    have n3 : p ∉ ({q, v} : Finset (Fin n)) := by simp [hpq, Ne.symm hvp]
+    have n4 : q ∉ ({v} : Finset (Fin n)) := by simp [Ne.symm hvq]
+    have hc5 : ({x, y, p, q, v} : Finset (Fin n)).card = 5 := by
+      rw [Finset.card_insert_of_notMem n1, Finset.card_insert_of_notMem n2,
+        Finset.card_insert_of_notMem n3, Finset.card_insert_of_notMem n4, Finset.card_singleton]
+    have hle := Finset.card_le_univ ({x, y, p, q, v} : Finset (Fin n))
+    rw [Fintype.card_fin] at hle
+    have hU : ({x, y, p, q, v} : Finset (Fin n)) = Finset.univ :=
+      Finset.eq_univ_of_card _ (by rw [Fintype.card_fin]; omega)
+    have tot' : ∑ u ∈ ({x, y, p, q, v} : Finset (Fin n)), w u = 0 := by rw [hU]; exact tot
+    rw [Finset.sum_insert n1, Finset.sum_insert n2, Finset.sum_insert n3, Finset.sum_insert n4,
+      Finset.sum_singleton] at tot'
+    omega
+  have hwv : ∀ v, w v = (if v = q then (1 : ℤ) else 0) - (if v = p then 1 else 0) := by
+    intro v
+    by_cases h1 : v = q
+    · rw [h1, hq]; simp [Ne.symm hpq]
+    by_cases h2 : v = p
+    · rw [h2, hp]; simp [hpq]
+    · rw [rest v h2 h1]; simp [h1, h2]
+  refine ⟨p, q, ?_, ?_, hxp, hxq, hyp, hyq, ?_⟩
+  · -- `x` prefers `q` to `p`
+    by_contra hcon
+    have hle : P.rank x p ≤ P.rank x q := not_lt.1 hcon
+    have hlt : P.rank x p < P.rank x q := lt_of_le_of_ne hle fun e => hpq (P.inj x e)
+    have h1 : 0 ≤ ∑ v with P.rank x v < P.rank x p + 1, w v := cx (P.rank x p + 1)
+    have h2 : ∑ v with P.rank x v < P.rank x p + 1, w v <
+        ∑ v with P.rank x v < P.rank x p + 1, (0 : ℤ) := by
+      refine Finset.sum_lt_sum (fun v hv => ?_) ⟨p, by simp, by omega⟩
+      have hv' : P.rank x v < P.rank x p + 1 := (Finset.mem_filter.1 hv).2
+      by_cases h3 : v = q
+      · rw [h3] at hv'; omega
+      · by_cases h4 : v = p
+        · have : w v = -1 := by rw [h4]; exact hp
+          omega
+        · have := rest v h4 h3
+          omega
+    rw [Finset.sum_const_zero] at h2
+    omega
+  · -- `y` prefers `p` to `q`
+    by_contra hcon
+    have hle : P.rank y q ≤ P.rank y p := not_lt.1 hcon
+    have hlt : P.rank y q < P.rank y p := lt_of_le_of_ne hle fun e => hpq (P.inj y e).symm
+    have h1 := cy (P.rank y q + 1)
+    have h2 : ∑ v with P.rank y v < P.rank y q + 1, (0 : ℤ) <
+        ∑ v with P.rank y v < P.rank y q + 1, w v := by
+      refine Finset.sum_lt_sum (fun v hv => ?_) ⟨q, by simp, by omega⟩
+      have hv' : P.rank y v < P.rank y q + 1 := (Finset.mem_filter.1 hv).2
+      by_cases h3 : v = p
+      · rw [h3] at hv'; omega
+      · by_cases h4 : v = q
+        · have : w v = 1 := by rw [h4]; exact hq
+          omega
+        · have := rest v h3 h4
+          omega
+    rw [Finset.sum_const_zero] at h2
+    omega
+  · have esum : ∑ v, ((if v = q then (1 : ℤ) else 0) - (if v = p then 1 else 0)) * (num v : ℤ) =
+        (num q : ℤ) - num p := by
+      simp [sub_mul, Finset.sum_sub_distrib]
+    rw [← esum]
+    exact Finset.sum_congr rfl fun v _ => congrArg (fun t => t * (num v : ℤ)) (hwv v)
+
+/-- With at most five agents and (M+), on every finite graph every improving trade raises the sum
+of `u * v` over the edges. The profile need not be single-peaked. -/
+theorem swap_raises_potential_five [DecidableRel G.Adj] (hn : n ≤ 5) (hM : MPlus P)
+    {x y : Fin n} (h : Blocks P G σ x y) : potential G σ < potential G (trade σ x y) := by
+  wlog hxy : x < y generalizing x y with W
+  · rw [trade_comm]
+    exact W h.symm (lt_of_le_of_ne (not_lt.1 hxy) h.1.symm)
+  obtain ⟨p, q, h1, h2, hxp, hxq, hyp, hyq, hsum⟩ := new_minus_old_single hn h
+  have hqp : q < p := by
+    by_contra hcon
+    have hpq : p < q := lt_of_le_of_ne (not_lt.1 hcon) fun e => by
+      rw [e] at h1; exact lt_irrefl _ h1
+    exact absurd (hM x y p q hxy hpq hxp hxq hyp hyq h1) (not_lt.2 (le_of_lt h2))
+  have hch := potential_change (G := G) (σ := σ) hxy.ne
+  rw [hsum] at hch
+  have hδ : (0 : ℤ) < (num y : ℤ) - num x := by
+    have : x.val < y.val := hxy
+    simp only [num]; push_cast; omega
+  have hd : (num q : ℤ) - num p < 0 := by
+    have : q.val < p.val := hqp
+    simp only [num]; push_cast; omega
+  have : (0 : ℤ) < (potential G (trade σ x y) : ℤ) - (potential G σ : ℤ) := by
+    rw [hch]; exact neg_pos.2 (mul_neg_of_pos_of_neg hδ hd)
+  omega
+
+/-- With at most five agents and (M-) every improving trade lowers the sum. -/
+theorem swap_lowers_potential_five [DecidableRel G.Adj] (hn : n ≤ 5) (hM : MMinus P)
+    {x y : Fin n} (h : Blocks P G σ x y) : potential G (trade σ x y) < potential G σ := by
+  wlog hxy : x < y generalizing x y with W
+  · rw [trade_comm]
+    exact W h.symm (lt_of_le_of_ne (not_lt.1 hxy) h.1.symm)
+  obtain ⟨p, q, h1, h2, hxp, hxq, hyp, hyq, hsum⟩ := new_minus_old_single hn h
+  have hpq : p < q := by
+    by_contra hcon
+    have hqp : q < p := lt_of_le_of_ne (not_lt.1 hcon) fun e => by
+      rw [e] at h1; exact lt_irrefl _ h1
+    exact absurd (hM x y q p hxy hqp hxq hxp hyq hyp h2) (not_lt.2 (le_of_lt h1))
+  have hch := potential_change (G := G) (σ := σ) hxy.ne
+  rw [hsum] at hch
+  have hδ : (0 : ℤ) < (num y : ℤ) - num x := by
+    have : x.val < y.val := hxy
+    simp only [num]; push_cast; omega
+  have hd : (0 : ℤ) < (num q : ℤ) - num p := by
+    have : p.val < q.val := hpq
+    simp only [num]; push_cast; omega
+  have : (potential G (trade σ x y) : ℤ) - (potential G σ : ℤ) < 0 := by
+    rw [hch]; exact neg_lt_zero.2 (mul_pos hδ hd)
+  omega
+
+/-- With at most five agents and (M+) or (M-), a sequence of improving trades has at most
+`|E| n^2` steps. -/
+theorem improving_trades_bound_five [DecidableRel G.Adj] (hn : n ≤ 5) (hM : MPlus P ∨ MMinus P)
+    (s : ℕ → (V ≃ Fin n)) (k : ℕ) (h : ∀ i < k, Improving P G (s i) (s (i + 1))) :
+    k ≤ G.edgeFinset.card * n ^ 2 := by
+  rcases hM with hM | hM
+  · have h1 : ∀ i ≤ k, i ≤ potential G (s i) := by
+      intro i
+      induction i with
+      | zero => intro _; exact Nat.zero_le _
+      | succ i ih =>
+        intro hi
+        obtain ⟨x, y, hb, e⟩ := h i (by omega)
+        have := swap_raises_potential_five hn hM hb
+        rw [← e] at this
+        have := ih (by omega)
+        omega
+    exact (h1 k le_rfl).trans (potential_le _)
+  · have h1 : ∀ i ≤ k, i + potential G (s i) ≤ potential G (s 0) := by
+      intro i
+      induction i with
+      | zero => intro _; omega
+      | succ i ih =>
+        intro hi
+        obtain ⟨x, y, hb, e⟩ := h i (by omega)
+        have := swap_lowers_potential_five hn hM hb
+        rw [← e] at this
+        have := ih (by omega)
+        omega
+    have h2 := h1 k le_rfl
+    have h3 := potential_le (G := G) (s 0)
+    omega
+
+/-- With at most five agents and (M+) or (M-) there is no infinite sequence of improving
+trades. -/
+theorem improving_trades_end_five (hn : n ≤ 5) (hM : MPlus P ∨ MMinus P) :
+    ¬ ∃ s : ℕ → (V ≃ Fin n), ∀ i, Improving P G (s i) (s (i + 1)) := by
+  classical
+  rintro ⟨s, hs⟩
+  have := improving_trades_bound_five hn hM s (G.edgeFinset.card * n ^ 2 + 1) (fun i _ => hs i)
+  omega
+
 end potential
 
 end Rows
@@ -708,3 +1187,11 @@ end Rows
 #print axioms Rows.improving_trades_bound
 #print axioms Rows.improving_trades_end
 #print axioms Rows.exists_stable_of_singlePeaked
+#print axioms Rows.swap_lowers_potential
+#print axioms Rows.improving_trades_bound_mminus
+#print axioms Rows.improving_trades_end_mminus
+#print axioms Rows.exists_stable_of_singlePeaked_mminus
+#print axioms Rows.swap_raises_potential_five
+#print axioms Rows.swap_lowers_potential_five
+#print axioms Rows.improving_trades_bound_five
+#print axioms Rows.improving_trades_end_five

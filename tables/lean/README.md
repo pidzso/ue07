@@ -10,9 +10,10 @@ Swap-stable partitions into cliques of prescribed sizes under iteratively mutual
 - `TwoCliques.lean`: the lemma on the cycles of favourites for two equal cliques; two checks of the definitions.
 - `StrongArrows.lean`: serial choice, and existence under FG without strong arrows, for all lists.
 - `Small.lean`: five agents without an FG-stable partition into sizes 3 and 2, and six agents with a cycle of improving swaps.
+- `Preliminaries.lean`: RS and sums of utilities, the sizes of cliques that block under RS, and pairs of mutual favourites for all lists.
 - `gen/mutate.py`: the mutation tests.
 
-No Lean file is the output of a script. Each imports Mathlib only and compiles on its own. The central definitions, from `Profile` to `IMB`, have the same text in all six files.
+No Lean file is the output of a script. Each imports Mathlib only and compiles on its own. The central definitions, from `Profile` to `IMB`, have the same text in all seven files.
 
 ## The central definitions
 
@@ -79,7 +80,7 @@ The set of all agents is the set Z of the paper.
 
 | Lean name | Paper | Meaning |
 |---|---|---|
-| `serial_choice` | Lemma 2.2 | of two agents that chose their places in turn, one values its own place at least as good as the place of the other |
+| `serial_choice` | Lemma 2.2, the property of the order of choice that its proof uses | of two agents that chose their places in turn, one values its own place at least as good as the place of the other |
 | `no_strong_core_arrow_stable` | Theorem 5.2, first statement | fill the cliques of size two with the first pairs; if among the next pairs, one for each larger clique, no agent prefers both members of another of these pairs to its partner, there is an FG-stable partition for the list |
 | `no_strong_arrow_stable` | Theorem 5.2, second statement | an IMB profile without strong arrows has an FG-stable partition for every list |
 
@@ -91,11 +92,26 @@ Both theorems hold for all lists, not only for triangles.
 |---|---|---|
 | `five_printed`, `six_printed` | the rankings in Example 5.4 and Proposition 5.7 | the ranks give the printed lists, and each list holds all other agents |
 | `three_two_fails` | Example 5.4 | the five agents have no FG-stable partition into sizes 3 and 2 |
+| `five_blocks` | Example 5.4 | there are ten partitions into sizes 3 and 2, and in each of them the two agents printed in the example block |
 | `six_stable` | Proposition 5.7 | there are ten partitions into two triangles, six are FG-stable, the others are 012\|345, 024\|135, 015\|234, 035\|124 |
 | `swaps_cycle_six_agents` | Proposition 5.7 | each of these four has exactly one block; the swaps lead from 012\|345 to 024\|135, to 015\|234 and back, and from 035\|124 to 015\|234 |
 | `six_never_ends` | Proposition 5.7 | from none of the four an FG-stable partition can be reached by blocking swaps |
 
 `Same c d` says that c and d are the same partition up to the labels.
+
+## Preliminaries.lean
+
+| Lean name | Paper | Meaning |
+|---|---|---|
+| `RS.card_le` | Section 4, first paragraph | under RS the new set is at least as large as the old one |
+| `Blocks.card_eq_of_rs` | Section 4, first paragraph | two agents that block under RS sit in cliques of equal size |
+| `stable_rs_of_sizes_ne` | Section 4, first paragraph | a partition in which no two cliques with at least two members have the same size is RS-stable |
+| `RS.sum_le`, `exists_utility_of_not_rs` | the remark after Definition 1.1, the two directions | if x prefers N to O under RS, N has the larger sum for all utilities without negative values that agree with the ranking of x (O not empty); if x does not and N, O are disjoint, some positive utilities with values in the natural numbers that agree with the ranking give O the larger sum |
+| `rs_iff_utilities` | the remark after Definition 1.1 | for disjoint N and O, O not empty: x prefers N to O under RS if and only if N has the larger sum for all positive real utilities that agree with the ranking of x |
+| `pairOrder_of_mutual` | Proposition 2.3, its assumption | if the members of every pair are each other's favourites among all agents, the order is a pair order |
+| `mutual_favourites_stable` | Proposition 2.3 | if the members of every pair are each other's favourites among all agents, every list has a partition that is best-only-stable and stable for every best-compatible rule |
+
+A utility agrees with the ranking of x if it is larger for a than for b whenever x prefers a to b; it is a function on all agents, and its value at x itself plays no role. The file repeats `serial_choice`, `BestCompatible`, `Stable.of_bestOnly` and the lemmas on pairs (`pairNo`, `grp`, `pair_eq`, `exists_partner`, `card_grp`) from `Existence.lean`.
 
 ## Hypotheses that stand for unformalized steps
 
@@ -104,13 +120,18 @@ None. All hypotheses of the theorems belong to the statements.
 ## Not formalized
 
 - Theorem A: that the partition is found in polynomial time.
-- The remark after Definition 1.1 that RS is the comparison by all positive utilities.
 - Theorems C, D, E and F.
 - Theorem 4.4, Corollary 4.5, Propositions 4.6, 4.7, 5.3, 5.5 and 5.9, Theorem 5.6, and Lemmas 5.1 and 5.8.
-- Proposition 2.3 for all lists. The case that the proof of Theorem A uses is `seats_mutual` in `Existence.lean`.
+- Theorem A: the equivalence of its three statements as one theorem. The two directions are `best_only_threshold_exists` and `best_only_threshold_fails`, in two files.
+- Lemma 2.1 as a statement of its own. It is used inside `seats_all` in `Existence.lean`.
+- Lemma 2.2(a) and (b) as statements on gains under FG and under the best-only rule. `serial_choice` is the property of the order of choice from which they follow.
+- Lemma 2.5(b). Part (a) is `Fav.not_gain` and `noBlock_of_closed` in `Existence.lean`.
+- Lemma 3.1 for a set with arbitrary rankings that contains the pairs. `two_odd` is the case of a union of pairs of the pair order, which the proof of Theorem A uses; the proof of Theorem C uses the general case.
+- Lemma 4.2 as a statement on the order (5). It is the evaluated test `pairs_good` in `Triangles.lean`.
+- Example 5.4: the value of Π(3,2).
 
 ## Versions and how to check
 
-Lean 4.36.0, Mathlib commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842. Copy the six `.lean` files into a folder `R/ue07-tables` of a Lake project with these versions. From the root of that project run `lake env lean R/ue07-tables/Threshold.lean`, and the same for `Existence.lean`, `Triangles.lean`, `TwoCliques.lean`, `StrongArrows.lean` and `Small.lean`. Each must end with exit status 0 and print nothing but one line for each `#print axioms` at its end, with axioms among propext, Classical.choice, Quot.sound. Run times on a laptop at low priority with one thread: about 1 to 3 minutes for each file, and about 5 minutes for `Existence.lean`; `Triangles.lean` needs about 4 GB of memory. No file contains `sorry`, `admit`, `native_decide`, `unsafe`, `implemented_by`, `extern` or `opaque`, and `axiom` occurs only in the commands `#print axioms`.
+Lean 4.36.0, Mathlib commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842. Copy the seven `.lean` files into a folder `R/ue07-tables` of a Lake project with these versions. From the root of that project run `lake env lean R/ue07-tables/Threshold.lean`, and the same for `Existence.lean`, `Triangles.lean`, `TwoCliques.lean`, `StrongArrows.lean`, `Small.lean` and `Preliminaries.lean`. Each must end with exit status 0 and print nothing but one line for each `#print axioms` at its end, with axioms among propext, Classical.choice, Quot.sound. Run times on a laptop at low priority with one thread: about 1 to 3 minutes for each file, and about 5 minutes for `Existence.lean`; `Triangles.lean` needs about 4 GB of memory. No file contains `sorry`, `admit`, `native_decide`, `unsafe`, `implemented_by`, `extern` or `opaque`, and `axiom` occurs only in the commands `#print axioms`.
 
 The mutation tests: from the folder that holds these files with their `gen` subfolder, `python gen/mutate.py <folder>` writes nine changed copies into the existing folder `<folder>`: a smaller excess of odd cliques in `Threshold.lean`, a larger one and nine agents in `Existence.lean`, one ranking and the order of the nine agents changed in `Triangles.lean`, cycles of length four in `TwoCliques.lean`, strong arrows allowed in `StrongArrows.lean`, one ranking and one of the four partitions changed in `Small.lean`. None of them may compile.

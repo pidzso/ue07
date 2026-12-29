@@ -1,17 +1,18 @@
 # ue07-rows: Lean files
 
-Swap-stable orders on paths and cycles under responsive set comparison (RS): the natural orders under monotone crossing, the potential for single-peaked profiles, the cycles of trades on six agents, the maps of favourites that settle the order, and the three classes with ties.
+Swap-stable orders on paths and cycles under responsive set comparison (RS): the natural orders under monotone crossing, the fixed arrangements on forests and on disjoint unions of complete graphs, the potential for single-peaked profiles and for at most five agents, the cycles of trades on six agents, the maps of favourites that settle the order, and the three classes with ties.
 
 ## Files
 
 - `Path.lean`: the order 0, 1, ..., n-1 on the path and the cyclic order 0, 2, 4, ..., 5, 3, 1 are stable for every profile with (M+).
-- `Potential.lean`: for single-peaked profiles with (M+) every improving trade raises the sum of u*v over the edges, on every finite graph.
+- `Potential.lean`: for single-peaked profiles with (M+) every improving trade raises the sum of u*v over the edges, on every finite graph, and with (M-) it lowers it; the same for every profile with (M+) or (M-) on at most five agents.
+- `Fixed.lean`: which pairs of neighbourhoods exclude a trade under (M+); the breadth-first numbering of a forest and consecutive numbers on a disjoint union of complete graphs are stable for every profile with (M+), and the complete bipartite graph with one side numbered first for every profile with (M-).
 - `Swaps.lean`: the profile on six agents, and the three trades that repeat on the hexagon and on two triangles.
 - `Universal.lean`: the maps of favourites that have one order of the path which is stable for every profile with these favourites.
 - `ThreeClass.lean`: three classes with ties, no stable order on the path.
 - `gen/mutate.py`: the mutation tests.
 
-No Lean file is the output of a script. Each imports Mathlib only and compiles on its own. The definitions `Profile`, `Prefers`, `Beats`, `nbhd`, `trade` have the same text in every file, `Blocks` and `Stable` in every file but `ThreeClass.lean`, `MPlus` in `Path.lean`, `Potential.lean` and `Swaps.lean`, `Improving` in `Potential.lean` and `Swaps.lean`. The agents 1, ..., n of the paper are 0, ..., n-1 in Lean (`Fin n`) where they are numbered.
+No Lean file is the output of a script. Each imports Mathlib only and compiles on its own. The definitions `Profile`, `Prefers`, `Beats`, `nbhd`, `trade` have the same text in every file, `Blocks` and `Stable` in every file but `ThreeClass.lean`, `MPlus` in `Path.lean`, `Potential.lean`, `Swaps.lean` and `Fixed.lean`, `MMinus` in `Potential.lean` and `Fixed.lean`, `Improving` in `Potential.lean` and `Swaps.lean`. The agents 1, ..., n of the paper are 0, ..., n-1 in Lean (`Fin n`) where they are numbered.
 
 ## The central definitions
 
@@ -24,7 +25,7 @@ No Lean file is the output of a script. Each imports Mathlib only and compiles o
 - `Blocks P G s x y`, "both gain by trading places": x and y are different, and for each of them the neighbourhood after the trade beats the one before it. The two agents may be adjacent or not.
 - `Stable P G s`: no two agents block. On the path this covers the end agents.
 - `Improving P G s t`: t arises from s by the trade of a blocking pair.
-- `MPlus P` is (M+): for x < y and r < p with {x,y} and {r,p} disjoint, if x prefers p to r then y prefers p to r.
+- `MPlus P` is (M+): for x < y and r < p with {x,y} and {r,p} disjoint, if x prefers p to r then y prefers p to r. `MMinus P` is (M-): under the same conditions, if y prefers p to r then x prefers p to r.
 - `SinglePeaked P`: single-peaked on the natural order of the agents, both implications of the definition, for p < q < r and x none of them.
 - `HasFavourites P f`: f x is the favourite of x, for every agent x. `UniversalOrder f s`: s is stable on the path for every profile with the favourite map f.
 - Ties, in `ThreeClass.lean`: a ranking with ties is a function `r` in place of `rank`, equal values mean indifference. `BeatsTies r x N O` is "an injection from O into N sends every agent to an equally good or better one", and in addition it sends some agent to a strictly better one or misses an agent of N. For strict rankings of finitely many agents this is `Beats` (`beatsTies_iff_beats`). The paper defines this comparison by utilities; `BeatsTies.total_lt` proves that `BeatsTies` implies that every positive additive utility that is constant on ties and respects the strict preferences (`Agrees`) gives N more than O. This is the direction that a theorem on the absence of stable orders needs.
@@ -48,6 +49,32 @@ No Lean file is the output of a script. Each imports Mathlib only and compiles o
 | `improving_trades_bound` | Theorem B(a), the case (M+) | a sequence of k improving trades has k <= (number of edges) n^2 |
 | `improving_trades_end` | Theorem B(a), the case (M+) | there is no infinite sequence of improving trades |
 | `exists_stable_of_singlePeaked` | Theorem B(a), the case (M+) | a stable arrangement exists on every graph with n vertices |
+| `swap_lowers_potential` | Theorem B(a), the case (M-) | for a single-peaked profile with (M-), on every finite graph, the trade of a blocking pair lowers the sum of u*v over the edges |
+| `improving_trades_bound_mminus` | Theorem B(a), the case (M-) | a sequence of k improving trades has k <= (number of edges) n^2 |
+| `improving_trades_end_mminus`, `exists_stable_of_singlePeaked_mminus` | Theorem B(a), the case (M-) | there is no infinite sequence of improving trades, and a stable arrangement exists on every graph with n vertices |
+| `new_minus_old_single` | Theorem B(b), n <= 5 | for n <= 5 and any profile: if x and y block, there are agents p and q other than x and y such that x prefers q to p, y prefers p to q, and the numbers of the new neighbours of x minus the numbers of its old neighbours sum to q - p (in the proof: x loses exactly p and wins exactly q) |
+| `swap_raises_potential_five`, `swap_lowers_potential_five` | Theorem B(b), n <= 5 | for n <= 5 and a profile with (M+), single-peaked or not, on every finite graph the trade of a blocking pair raises the sum of u*v over the edges; with (M-) it lowers it |
+| `improving_trades_bound_five`, `improving_trades_end_five` | Theorem B(b), n <= 5 | for n <= 5 and (M+) or (M-): a sequence of k improving trades has k <= (number of edges) n^2, and no infinite sequence exists |
+
+The proof of `swap_lowers_potential` applies `initial_segment_nonneg` with the two agents exchanged and the weight negated, as the paper does. The bound (number of edges) n^2 for n <= 5 is not stated in the paper, which says only that every sequence is finite.
+
+## Fixed.lean
+
+Call a neighbour of x *exchanged* (in a trade with y) if it is not y and not a neighbour of y; these are the sets X and Y of Section 5.2.
+
+| Lean name | Paper | Meaning |
+|---|---|---|
+| `Blocks.exchange` | (F2), and "two blocking agents give a trading quadruple" | if x and y block, every exchanged neighbour of x has an equal or better (for x) exchanged neighbour of y, and every exchanged neighbour of y has an equal or worse (for x) exchanged neighbour of x |
+| `Blocks.total_eq`, `Blocks.exists_lost` | (F0) | if x and y block, the new neighbourhood of x has as many agents as the old one, and x has an exchanged neighbour |
+| `not_blocks_of_separated` | Lemma 5.3(i) | under (M+), x < y do not block if every exchanged neighbour of x is smaller than every exchanged neighbour of y |
+| `not_blocks_of_one_inversion` | Lemma 5.3(i) and (iii) | under (M+), x < y do not block if there is an agent b such that whenever an exchanged neighbour q of y is smaller than an exchanged neighbour p of x, then q = b and some exchanged neighbour of x is smaller than b |
+| `forest_order_stable` | Theorem C(a), forests | let `par` map the agents 0, ..., n-1 to themselves with `par v <= v` for all v and `par` monotone, and join v to `par v` whenever they differ; for every profile with (M+) the arrangement with agent i on vertex i is stable |
+| `not_blocks_of_parts`, `stable_of_parts` | Theorem C(a), disjoint unions | if a monotone function c is constant along the edges (the parts of the graph have consecutive blocks of numbers), then under (M+) two agents with different values of c do not block; so the arrangement is stable if no two agents of the same part block |
+| `cluster_order_stable` | Theorem C(a), disjoint unions of complete graphs | for monotone c and the graph that joins two different agents iff c has the same value on them, the arrangement with agent i on vertex i is stable for every profile with (M+) |
+| `not_blocks_of_separated_mminus` | Lemma 5.3, the case (M-) of (i) | under (M-), x < y do not block if every exchanged neighbour of x is larger than every exchanged neighbour of y |
+| `biclique_order_stable` | Theorem C(b), complete bipartite graphs | for the complete bipartite graph with the sides 0, ..., a-1 and a, ..., n-1 the arrangement with agent i on vertex i is stable for every profile with (M-) |
+
+A numbering of a forest by breadth-first search, tree after tree, gives such a map `par` (the parent of a vertex, a root being its own parent): parents come before their children, and the parents of later vertices are not earlier. The path with the order 0, 1, ..., n-1 is the case `par v = v - 1`. That every forest has such a numbering, and that every disjoint union of complete graphs is of the form in `cluster_order_stable`, is not formalized. The cases (i) and (iii) of Lemma 5.3 are instances of `not_blocks_of_one_inversion`: in (iii) the only element of Y below an element of X is b, and a is an element of X below b. `stable_of_parts` reduces a disjoint union to its parts, but the theorems for the path, the cycle and the forest are stated for a graph that is one such part, so mixed unions are not covered.
 
 ## Swaps.lean
 
@@ -87,14 +114,14 @@ None. All hypotheses of the theorems belong to the statements.
 
 ## Not formalized
 
-- Theorem B(a) for (M-), and the comparison of the class with 1-Euclidean, globally ranked and iteratively mutually best profiles.
-- Theorem C for forests, cluster graphs and disjoint unions, and for (M-).
-- Theorem B(b) for n <= 5, for n > 6 and for the cycles with 6m vertices.
+- The comparison of the class of Theorem B(a) with 1-Euclidean, globally ranked and iteratively mutually best profiles.
+- Theorem C(a) for disjoint unions that mix paths, cycles, forests and complete graphs; Theorem C(b) for the path, the cycles and the forests; the case (ii) of Lemma 5.3 for sets of any kind (it is used for two neighbours in `Path.lean`).
+- Theorem B(b) for n > 6 and for the cycles with 6m vertices.
 - Theorem F(a) and its section: that no profile of this kind fails for n <= 11; the statement for larger classes U and V; the converse of `BeatsTies.total_lt`.
 - Theorems A, D and E, Theorem F(b), Theorem 7.1, and the statements that belong to them.
 
 ## Versions and how to check
 
-Lean 4.36.0, Mathlib commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842. Copy the five `.lean` files into a folder `R/ue07-rows` of a Lake project with these versions. From the root of that project run `lake env lean R/ue07-rows/Path.lean`, and the same for `Potential.lean`, `Swaps.lean`, `Universal.lean` and `ThreeClass.lean`. Each must end with exit status 0 and print nothing but one line for each `#print axioms` at its end, with axioms among propext, Classical.choice, Quot.sound. Run times on a laptop at low priority: 1 to 2 minutes for each file. No file contains `sorry`, `admit`, `native_decide`, `unsafe`, `implemented_by`, `extern` or `opaque`, and `axiom` occurs only in the commands `#print axioms`.
+Lean 4.36.0, Mathlib commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842. Copy the six `.lean` files into a folder `R/ue07-rows` of a Lake project with these versions. From the root of that project run `lake env lean R/ue07-rows/Path.lean`, and the same for `Potential.lean`, `Fixed.lean`, `Swaps.lean`, `Universal.lean` and `ThreeClass.lean`. Each must end with exit status 0 and print nothing but one line for each `#print axioms` at its end, with axioms among propext, Classical.choice, Quot.sound. Run times on a laptop at low priority: 1 to 2 minutes for each file. No file contains `sorry`, `admit`, `native_decide`, `unsafe`, `implemented_by`, `extern` or `opaque`, and `axiom` occurs only in the commands `#print axioms`.
 
-The mutation tests: from the folder that holds these files with their `gen` subfolder, `python gen/mutate.py <folder>` writes seven changed copies into the existing folder `<folder>`: the crossing condition reversed in `Path.lean` and in `Potential.lean`, one ranking and the start on two triangles changed in `Swaps.lean`, three agents in place of four in `Universal.lean`, and |W| >= 5 and |U| = 2 in `ThreeClass.lean`. None of them may compile.
+The mutation tests: from the folder that holds these files with their `gen` subfolder, `python gen/mutate.py <folder>` writes eleven changed copies into the existing folder `<folder>`: the crossing condition (M+) reversed in `Path.lean`, in `Potential.lean` and in `Fixed.lean`, the condition (M-) replaced by (M+) in `Potential.lean` and in `Fixed.lean`, six agents in place of five in `Potential.lean`, one ranking and the start on two triangles changed in `Swaps.lean`, three agents in place of four in `Universal.lean`, and |W| >= 5 and |U| = 2 in `ThreeClass.lean`. None of them may compile.

@@ -386,7 +386,7 @@ theorem cut (he : PairOrder P e) {I : Finset ℕ} (hI : ∀ i ∈ I, 2 * i + 1 <
     by_contra h
     exact hex ⟨_, mem_grp.1 hx, _, fun h' => h h'.symm, x, y, rfl, rfl, hy⟩
 
-/-- Two odd cliques: a set of at least `k + 2` pairs can be split into a clique of size `2 k + 1`
+/-- Two odd cliques: a set of at least `k + 1` pairs can be split into a clique of size `2 k + 1`
 and a second one without a block. -/
 theorem two_odd (he : PairOrder P e) {I : Finset ℕ} (hI : ∀ i ∈ I, 2 * i + 1 < Fintype.card A)
     {k : ℕ} (hkI : k + 1 ≤ #I) :
